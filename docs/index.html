@@ -494,6 +494,9 @@ html{scroll-behavior:smooth}
       <div class="mx-row"><label for="mx-beschl">Beim Beschleunigen schneller abschalten</label>
         <span class="mx-sw"><input type="checkbox" id="mx-beschl" data-k="beschl"><i></i></span>
         <p>Gas geben nach der Kurve beendet das Blinken sofort.</p></div>
+      <div class="mx-row"><label for="mx-schraeg">Abschalten nach Schräglage</label>
+        <span class="mx-sw"><input type="checkbox" id="mx-schraeg" data-k="schraeg"><i></i></span>
+        <p>In Blinkrichtung in die Kurve legen (ab 15°) und wieder aufrichten schaltet ab, auch ohne große Richtungsänderung.</p></div>
       <div class="mx-row"><label for="mx-notbrems">Warnblinker bei Notbremsung</label>
         <span class="mx-sw"><input type="checkbox" id="mx-notbrems" data-k="notbrems"><i></i></span>
         <p>Starkes Bremsen schaltet den Warnblinker ein: erst schnell, dann normal bis zur Weiterfahrt.</p></div>
@@ -622,15 +625,15 @@ html{scroll-behavior:smooth}
 <script>
 // Maxi-Blinker Steuerlogik – JavaScript-Zwilling von firmware/src/logik.h (gleiche Namen, gleiche Regeln).
 // Wird in der Simulation als "Gerät" verwendet und von test_logik.js geprüft.
-const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1};
+const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1};
 
 function MaxiLogik(cfg) {
-  const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, spurBasis: 0, spurMax: 0, tSpur: 0, nachKurve: 0, erinnern: 0,
+  const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, spurBasis: 0, spurMax: 0, tSpur: 0, tLage: 0, nachKurve: 0, erinnern: 0,
              gesperrt: 0, schalter: 0, lampL: 0, lampR: 0, piep: 0, hupe: 0, hupeRest: 0, hupeGegeben: 0, grund: '', fahrt: 0, stillT: 9,
              roll: 0, test: -1, axF: 0, tBrems: 0, tWeiter: 0, schnell: 0};
 
   function start(w, q) {
-    z.aktiv = w; z.quelle = q; z.tOn = 0; z.tBlink = 0; z.psi = 0; z.psiMax = 0; z.inKurve = 0; z.tGerade = 0; z.tZurueck = 0; z.spurBasis = 0; z.spurMax = 0; z.tSpur = 0;
+    z.aktiv = w; z.quelle = q; z.tOn = 0; z.tBlink = 0; z.psi = 0; z.psiMax = 0; z.inKurve = 0; z.tGerade = 0; z.tZurueck = 0; z.spurBasis = 0; z.spurMax = 0; z.tSpur = 0; z.tLage = 0;
     z.nachKurve = 0; z.erinnern = 0; z.hupeGegeben = 0; z.grund = ''; z.tWeiter = 0;
   }
   function stop(grund) {
@@ -689,7 +692,9 @@ function MaxiLogik(cfg) {
         if (p > z.psiMax) z.psiMax = p;
         let fertig = '';
         if (cfg.kurve) {
-          if (!z.inKurve && p >= cfg.winkel) z.inKurve = 1;
+          // Kurve: genug Richtungsaenderung, oder 0,5 s deutlich in Blinkrichtung geneigt (Regel cfg.schraeg, ab 15 Grad)
+          z.tLage = cfg.schraeg && e.roll * dir >= 15 ? z.tLage + dt : 0;
+          if (!z.inKurve && (p >= cfg.winkel || z.tLage >= 0.5)) z.inKurve = 1;
           if (z.inKurve) {
             const gerade = Math.abs(e.gz) < 4 && Math.abs(e.roll) < 6;
             z.tGerade = gerade ? z.tGerade + dt : 0;
