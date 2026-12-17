@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pcb .schr .schlitz{stroke:#3b4654;stroke-width:2;stroke-linecap:round}
 #pcb .schr:focus-visible{outline:none}
 #pcb .schr:focus-visible .kopf{stroke:#fff;stroke-width:2.5}
-#pcb .spitze{pointer-events:none}
+#pcb .spitze{display:none!important}
 #pcb .spitze circle{fill:none;stroke-width:2.5}
 #pcb .spitze text{font-size:10px;font-weight:700;text-anchor:middle}
 #pcb .spitze.c1 circle{stroke:#ffd23f}#pcb .spitze.c1 text{fill:#ffd23f}
@@ -133,6 +133,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pcb .ger .knauf.an{fill:var(--amber)}
 #pcb .ger .birne{fill:#5a4520;stroke:#2a3340;stroke-width:1.5}
 #pcb .ger .birne.an{fill:#ffc24d;filter:drop-shadow(0 0 9px rgba(255,171,26,.95))}
+#pcb .mp{cursor:pointer}
+#pcb .mp .treffer{fill:transparent}
+#pcb .mp .pad{fill:#e2b93b;stroke:#3a2c05;stroke-width:1.5}
+#pcb .mp:hover .pad,#pcb .mp:focus-visible .pad{stroke:#fff;stroke-width:2}
+#pcb .mp:focus-visible{outline:none}
+#pcb .mp text{fill:#f3d77a;font-size:9px;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0e3a2c;stroke-width:3px}
+#pcb .dmm .huelle{fill:#f0a51a;stroke:#b87608;stroke-width:2}
+#pcb .dmm .front{fill:#1b1f25}
+#pcb .dmm .lcd{fill:#b7c6ad;stroke:#7f8d78;stroke-width:1.5}
+#pcb .dmm .wert{fill:#16201a;font-size:44px;font-weight:700;text-anchor:end;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#pcb .dmm .einh{fill:#16201a;font-size:22px;font-weight:700}
+#pcb .dmm .lcdk{fill:#3d4b40;font-size:10.5px;font-weight:600;letter-spacing:.04em}
+#pcb .dmm .marke2{fill:#8d99a8;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-anchor:middle}
+#pcb .dmm .buchse{stroke:#0b0d10;stroke-width:3}
+#pcb .dmm .taste{cursor:pointer}
+#pcb .dmm .taste rect{fill:#2a313b;stroke:#4a5665;stroke-width:1.5}
+#pcb .dmm .taste text{fill:#c3ccd6;font-size:12px;font-weight:600;text-anchor:middle;pointer-events:none}
+#pcb .dmm .taste.an rect{stroke:#fff;stroke-width:2}
+#pcb .dmm .taste.rot.an rect{fill:#c93a32}#pcb .dmm .taste.schwarz.an rect{fill:#0b0d10}
+#pcb .dmm .taste.an text{fill:#fff}
+#pcb .dmm .taste:focus-visible{outline:none}#pcb .dmm .taste:focus-visible rect{stroke:var(--amber)}
+#pcb .strippe{fill:none;stroke-width:4.5;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+#pcb .strippe.rot{stroke:#d8433a}#pcb .strippe.schwarz{stroke:#07090c}
+#pcb .griff{stroke-width:9;stroke-linecap:round;pointer-events:none}
+#pcb .griff.rot{stroke:#d8433a}#pcb .griff.schwarz{stroke:#07090c}
+#pcb .nadel{stroke:#dfe5ea;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+html{scroll-behavior:smooth}
 .mess{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:14px;align-items:start}
 .oszi{background:#0a0d12;border:1px solid var(--line);border-radius:14px;padding:10px}
 .oszi canvas{display:block;width:100%;height:auto;border-radius:8px}
@@ -158,7 +185,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <header class="top">
     <div><small>kranzlab</small><h1>Maxi-Blinker Simulation</h1></div>
     <p>Die Box sitzt zwischen Blinkerschalter und Lampen. Sie piepst, wenn der Blinker vergessen wird, und schaltet ihn nach Kurve, Spurwechsel oder Zeit selbst ab. Rechts läuft die App genau so, wie sie der ESP32 ausliefert.</p>
-    <a class="ton" href="gehaeuse.html" style="text-decoration:none;color:inherit">Gehäuse in 3D</a>
+    <a class="ton" href="#messen" style="text-decoration:none;color:inherit">Platine &amp; Messen</a>
+    <a class="ton" href="gehaeuse.html" style="text-decoration:none;color:inherit;margin-left:0">Gehäuse in 3D</a>
     <button class="ton" id="ton" style="margin-left:0" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton einschalten</span></button>
   </header>
 
@@ -175,20 +203,10 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="sz" id="sz"></div>
         <p class="sztext" id="sztext">Ein Szenario wählen oder unten selbst fahren. Der Fahrer in den Szenarien stellt den Blinkerschalter nie zurück.</p>
       </div>
-      <div class="card">
-        <h2>Selbst fahren</h2>
-        <div class="fahrer">
-          <div class="voll"><label>Blinkerschalter am Lenker <span class="hin" style="margin:0">rastet ein wie am echten Motorrad</span></label>
-            <div class="seg" id="sch"><button data-v="1" aria-pressed="false">◀ Links</button><button data-v="0" aria-pressed="true">Mitte</button><button data-v="2" aria-pressed="false">Rechts ▶</button></div></div>
-          <div><label for="in-v">Tempo <output id="o-v">0 km/h</output></label><input type="range" id="in-v" min="0" max="120" step="5" value="0"></div>
-          <div><label for="in-l">Schräglage <output id="o-l">0°</output></label><input type="range" id="in-l" min="-35" max="35" step="1" value="0">
-            <p class="hin">Loslassen richtet das Motorrad wieder auf.</p></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Platine, Verkabelung und Oszilloskop</h2>
-        <div class="pcbw"><svg id="pcb" viewBox="0 0 720 572" role="img" aria-label="Platine von oben mit nummerierten Bauteilgruppen und den Leitungen zu Zündung, Masse, Blinkerschalter, Lampen, Hupe und Piepser"></svg></div>
-        <p class="hin">Nummer oder Bauteil antippen: wofür es da ist. Klemmenschraube antippen: der gewählte Tastkopf misst dort. Leitungen und Lampen leuchten, sobald Spannung anliegt.</p>
+      <div class="card" id="messen">
+        <h2>Platine: Verkabelung und Messen</h2>
+        <div class="pcbw"><svg id="pcb" viewBox="0 0 720 772" role="img" aria-label="Platine von oben mit nummerierten Bauteilgruppen und den Leitungen zu Zündung, Masse, Blinkerschalter, Lampen, Hupe und Piepser"></svg></div>
+        <p class="hin">Klemmenschraube oder goldenen Messpunkt antippen: Die gewählte Messstrippe springt dorthin, das Multimeter zeigt die Spannung zwischen Rot und Schwarz. Nummer oder Bauteil antippen: wofür es da ist.</p>
         <div class="mess">
           <div class="oszi">
             <canvas id="osz" width="640" height="366" role="img" aria-label="Oszilloskop mit zwei Kanälen, zeigt die Spannungen der Simulation live"></canvas>
@@ -200,7 +218,17 @@ button{font:inherit;color:inherit;cursor:pointer}
             <div class="ozch"><i style="background:#ffd23f"></i><select id="oz-q0" aria-label="Kanal 1 misst"></select><output id="oz-m0"></output><small id="oz-d0"></small></div>
             <div class="ozch"><i style="background:#4cc9f0"></i><select id="oz-q1" aria-label="Kanal 2 misst"></select><output id="oz-m1"></output><small id="oz-d1"></small></div>
           </div>
-          <div class="pinfo" id="pinfo"><b>So wird gemessen</b><p>Kanal 1 hängt an L OUT, Kanal 2 an L IN. Fahr „Links abbiegen“: Am Eingang bleibt das Schaltersignal, am Ausgang hört das Blinken nach der Kurve auf.</p><small>Unter „Auf der Platine“ gibt es auch die 3,3 V, die Steuersignale, die Strommessung und den Lagesensor.</small></div>
+          <div class="pinfo" id="pinfo"><b>So wird gemessen</b><p>Die schwarze Strippe liegt auf GND, die rote auf L OUT. Fahr „Links abbiegen“: Das Multimeter springt im Blinktakt zwischen 0 V und Bordspannung. Tippe mit Rot auf L IN: Dort bleibt das Schaltersignal, auch wenn die Box schon abgeschaltet hat.</p><small>Das Oszilloskop daneben zeigt denselben Punkt als Kurve.</small></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Selbst fahren</h2>
+        <div class="fahrer">
+          <div class="voll"><label>Blinkerschalter am Lenker <span class="hin" style="margin:0">rastet ein wie am echten Motorrad</span></label>
+            <div class="seg" id="sch"><button data-v="1" aria-pressed="false">◀ Links</button><button data-v="0" aria-pressed="true">Mitte</button><button data-v="2" aria-pressed="false">Rechts ▶</button></div></div>
+          <div><label for="in-v">Tempo <output id="o-v">0 km/h</output></label><input type="range" id="in-v" min="0" max="120" step="5" value="0"></div>
+          <div><label for="in-l">Schräglage <output id="o-l">0°</output></label><input type="range" id="in-l" min="-35" max="35" step="1" value="0">
+            <p class="hin">Loslassen richtet das Motorrad wieder auf.</p></div>
         </div>
       </div>
       <div class="zwei">
@@ -679,7 +707,17 @@ const MAXI_KLEMMEN = [
 const MAXI_QUELLEN = [   // Name, Einheit, Einheit je Teilung, zweiseitig
   ['+12V', 'V', 5], ['GND', 'V', 5], ['L IN', 'V', 5], ['R IN', 'V', 5], ['L OUT', 'V', 5], ['R OUT', 'V', 5], ['HUPE', 'V', 5], ['PIEP+', 'V', 5], ['PIEP−', 'V', 5],
   ['3,3 V intern', 'V', 1], ['GPIO Lampe links', 'V', 1], ['GPIO Lampe rechts', 'V', 1], ['Strommessung IS', 'V', 1],
-  ['Sensor: Drehrate', '°/s', 20, 1], ['Sensor: Schräglage', '°', 10, 1]
+  ['Sensor: Drehrate', '°/s', 20, 1], ['Sensor: Schräglage', '°', 10, 1],
+  ['Teiler L IN', 'V', 1], ['Teiler R IN', 'V', 1], ['Teiler Bordnetz', 'V', 1]
+];
+const MAXI_MESSPUNKTE = [   // Quelle, Bauteil, Aufschrift, Erklärung
+  [9, 'C4', '3V3', 'Ausgang des Spannungsreglers: Hier müssen immer 3,3 V anliegen, sonst läuft der Rechner nicht.'],
+  [10, 'R5', 'L', 'Steuersignal des Rechners für den linken Lampenschalter: 3,3 V = Lampe an.'],
+  [11, 'R10', 'R', 'Steuersignal des Rechners für den rechten Lampenschalter: 3,3 V = Lampe an.'],
+  [12, 'R8', 'IS', 'Strommessung: Die Lampenschalter liefern hier eine Spannung, die zum Lampenstrom passt (1 V sind rund 2,6 A).'],
+  [15, 'R15', 'L÷', 'L IN hinter dem Spannungsteiler: etwa ein Sechstel der Klemmenspannung, das misst der Rechner.'],
+  [16, 'R17', 'R÷', 'R IN hinter dem Spannungsteiler: etwa ein Sechstel der Klemmenspannung.'],
+  [17, 'R19', 'UB÷', 'Bordspannung hinter dem Spannungsteiler: Daraus rechnet die App die Bordspannung.']
 ];
 
 function MaxiPlatine(PD, opt) {
@@ -734,7 +772,7 @@ function MaxiPlatine(PD, opt) {
     el('circle', {cx: x, cy: KY, r: 12, class: 'treffer'}, null, g);
     el('circle', {cx: x, cy: KY, r: 8.5, class: 'kopf'}, null, g);
     el('path', {d: `M${x - 5} ${KY + 3}L${x + 5} ${KY - 3}`, class: 'schlitz'}, null, g);
-    const tun = () => { setze(aktiv, i); klemmeInfo(i); };
+    const tun = () => { tippe(i); klemmeInfo(i); };
     g.addEventListener('click', tun); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tun(); } });
     return g;
   });
@@ -757,6 +795,17 @@ function MaxiPlatine(PD, opt) {
     zeile.push(z);
   });
 
+  // ---- Messpunkte auf der Platine (goldene Punkte an echten Bauteilanschlüssen)
+  const ort = {}; kx.forEach((x, i) => ort[i] = [x, KY]);
+  MAXI_MESSPUNKTE.forEach(m => {
+    const t = teil[m[1]], x = bx(t.x + t.w / 2), y = by(t.y + t.h / 2); ort[m[0]] = [x, y];
+    const g = el('g', {class: 'mp', tabindex: 0, role: 'button', 'aria-label': 'Messpunkt ' + MAXI_QUELLEN[m[0]][0]});
+    el('circle', {cx: x, cy: y, r: 10, class: 'treffer'}, null, g); el('circle', {cx: x, cy: y, r: 4.5, class: 'pad'}, null, g);
+    el('text', {x, y: y + 17}, m[2], g);
+    const tun = () => { tippe(m[0]); $('pinfo').innerHTML = '<b></b><p></p><small></small>'; $('pinfo').children[0].textContent = 'Messpunkt ' + MAXI_QUELLEN[m[0]][0]; $('pinfo').children[1].textContent = m[3]; $('pinfo').children[2].textContent = 'Am Bauteil ' + m[1] + '.'; };
+    g.addEventListener('click', tun); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tun(); } });
+  });
+
   // ---- Geräte am Motorrad
   const ger = (x, titel, unter) => { const g = el('g', {class: 'ger'}); el('text', {x, y: GY + 62, class: 'na'}, titel, g); el('text', {x, y: GY + 77, class: 'ku'}, unter, g); return g; };
   let g = ger(60, 'Zündungsplus', 'über Sicherung');
@@ -774,6 +823,50 @@ function MaxiPlatine(PD, opt) {
   g = ger(640, 'Piepser', 'rot an PIEP+');
   const piep = el('circle', {cx: 640, cy: GY + 20, r: 19, class: 'kasten'}, null, g); el('circle', {cx: 640, cy: GY + 20, r: 3.5, class: 'knopf'}, null, g);
   el('path', {d: `M626 ${GY}v8M654 ${GY}v8`, class: 'strich'}, null, g);
+
+  // ---- Multimeter mit zwei Messstrippen
+  const MX = 250, MY = 612, dmm = el('g', {class: 'dmm'});
+  el('rect', {x: MX, y: MY, width: 220, height: 150, rx: 20, class: 'huelle'}, null, dmm);
+  el('rect', {x: MX + 9, y: MY + 9, width: 202, height: 132, rx: 13, class: 'front'}, null, dmm);
+  el('text', {x: MX + 110, y: MY + 26, class: 'marke2'}, 'KRANZLAB · MULTIMETER', dmm);
+  el('circle', {cx: MX + 28, cy: MY + 22, r: 8, fill: '#2a313b', class: 'buchse'}, null, dmm);
+  el('circle', {cx: MX + 192, cy: MY + 22, r: 8, fill: '#d8433a', class: 'buchse'}, null, dmm);
+  el('rect', {x: MX + 20, y: MY + 38, width: 180, height: 62, rx: 7, class: 'lcd'}, null, dmm);
+  el('text', {x: MX + 28, y: MY + 52, class: 'lcdk'}, 'DC · AUTO', dmm);
+  const dWert = el('text', {x: MX + 166, y: MY + 88, class: 'wert'}, '0,00', dmm);
+  el('text', {x: MX + 172, y: MY + 88, class: 'einh'}, 'V', dmm);
+  const dMinMax = el('text', {x: MX + 192, y: MY + 52, class: 'lcdk', 'text-anchor': 'end'}, '', dmm);
+  const mess = [4, 1];                                   // rote Strippe an L OUT, schwarze an GND
+  let strippe = 0;
+  const taste = ['Rote Strippe', 'Schwarze Strippe'].map((name, k) => {
+    const g2 = el('g', {class: 'taste ' + (k ? 'schwarz' : 'rot') + (k ? '' : ' an'), tabindex: 0, role: 'button', 'aria-label': name + ' setzen'}, null, dmm);
+    el('rect', {x: MX + 20 + k * 92, y: MY + 108, width: 88, height: 26, rx: 8}, null, g2);
+    el('text', {x: MX + 64 + k * 92, y: MY + 125}, name, g2);
+    const tun = () => { strippe = k; taste.forEach((t, j) => t.classList.toggle('an', j === k)); };
+    g2.addEventListener('click', tun); g2.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tun(); } });
+    return g2;
+  });
+  const kabel = [0, 1].map(k => ({p: el('path', {class: 'strippe ' + (k ? 'schwarz' : 'rot')}), g: el('line', {class: 'griff ' + (k ? 'schwarz' : 'rot')}), n: el('line', {class: 'nadel'})}));
+  function legeStrippen() {
+    [0, 1].forEach(k => {
+      const s = k ? -1 : 1, jx = MX + (k ? 28 : 192), jy = MY + 22, t = ort[mess[k]], tx = t[0], ty = t[1];
+      const gx = tx + s * 16, gy = ty + 40;
+      kabel[k].p.setAttribute('d', `M${jx} ${jy}C${jx + s * 70} ${jy - 120} ${gx + s * 60} ${gy + 150} ${gx} ${gy}`);
+      kabel[k].g.setAttribute('x1', gx); kabel[k].g.setAttribute('y1', gy); kabel[k].g.setAttribute('x2', tx + s * 5); kabel[k].g.setAttribute('y2', ty + 12);
+      kabel[k].n.setAttribute('x1', tx + s * 5); kabel[k].n.setAttribute('y1', ty + 12); kabel[k].n.setAttribute('x2', tx); kabel[k].n.setAttribute('y2', ty);
+    });
+  }
+  function tippe(q) { mess[strippe] = q; legeStrippen(); if (strippe === 0) setze(aktiv, q); }
+  legeStrippen();
+  let dmmZeit = 0;
+  function multimeter(w) {
+    const jetzt = performance.now(); if (jetzt - dmmZeit < 240) return; dmmZeit = jetzt;
+    const v = w[mess[0]] - w[mess[1]];
+    dWert.textContent = (v < 0 ? '−' : '') + dez(Math.abs(v), 2);
+    let mn = 1e9, mx = -1e9; const n = Math.min(anzahl, 150), a = puffer[mess[0]], b = puffer[mess[1]];
+    for (let j = 0; j < n; j++) { const i = (kopf - 1 - j + N * 2) % N, d = a[i] - b[i]; if (d < mn) mn = d; if (d > mx) mx = d; }
+    dMinMax.textContent = n ? 'MIN ' + dez(mn, 1) + ' · MAX ' + dez(mx, 1) : '';
+  }
 
   // ---- Auswahl und Erklärung
   let gewaehlt = -1;
@@ -863,7 +956,7 @@ function MaxiPlatine(PD, opt) {
     teilEl.U4.classList.toggle('aktiv', !!z.lampL); teilEl.U5.classList.toggle('aktiv', !!z.lampR);
     teilEl.Q1.classList.toggle('aktiv', !!z.hupe); teilEl.Q2.classList.toggle('aktiv', !!z.hupe); teilEl.Q3.classList.toggle('aktiv', !!z.piep);
     [0, 1].forEach(k => { const q = kan[k], da = q < 9; spitze[k].style.display = da ? '' : 'none'; if (da) spitze[k].setAttribute('transform', `translate(${kx[q]} ${KY})`); });
-    oszi();
+    multimeter(w); oszi();
   }
   return {aufzeichnen, zeichnen};
 }
@@ -1027,8 +1120,10 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","w
   const P = MaxiPlatine(MAXI_PLATINE);
   function messwerte() {
     const z = L.z, ub = W.ub - .12 * (z.lampL + z.lampR) - (z.hupe ? .3 : 0), geber = (W.t * 1.4 % 1) < .5;
-    return [ub, 0, W.schalter === 1 && geber ? ub - .2 : 0, W.schalter === 2 && geber ? ub - .2 : 0, z.lampL ? ub - .15 : 0, z.lampR ? ub - .15 : 0,
-      z.hupe ? .12 : ub, ub, z.piep ? .06 : ub, 3.3, z.lampL ? 3.3 : 0, z.lampR ? 3.3 : 0, (z.lampL + z.lampR) * 1.30, W.gz, W.lean];
+    const lin = W.schalter === 1 && geber ? ub - .2 : 0, rin = W.schalter === 2 && geber ? ub - .2 : 0;
+    return [ub, 0, lin, rin, z.lampL ? ub - .15 : 0, z.lampR ? ub - .15 : 0,
+      z.hupe ? .12 : ub, ub, z.piep ? .06 : ub, 3.3, z.lampL ? 3.3 : 0, z.lampR ? 3.3 : 0, (z.lampL + z.lampR) * 1.30, W.gz, W.lean,
+      lin * 10 / 57, rin * 10 / 57, (ub - .35) * 10 / 57];
   }
 
   // ---- Hauptschleife
