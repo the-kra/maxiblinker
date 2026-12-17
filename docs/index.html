@@ -48,6 +48,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fahrer output{font:600 15px var(--disp);color:var(--amber);font-variant-numeric:tabular-nums}
 .fahrer input[type=range]{width:100%;accent-color:var(--amber);height:28px;margin:0}
 .fahrer .voll{grid-column:1/-1}
+.balken{position:sticky;top:8px;z-index:6;padding:10px 14px;background:rgba(22,27,34,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.balken .fahrer{grid-template-columns:minmax(230px,1.15fr) 1fr 1fr;gap:6px 18px;align-items:end}
+.balken label{font-size:13.5px}
+.balken .seg{margin-top:4px}.balken .seg button{padding:8px 4px}
+.balken input[type=range]{height:40px}
+@media (max-width:640px){.balken .fahrer{grid-template-columns:1fr 1fr}.balken .fahrer>div:first-child{grid-column:1/-1}.balken input[type=range]{height:30px}}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel2);padding:4px;border-radius:12px;margin-top:6px}
 .seg button{border:0;background:none;border-radius:9px;padding:11px 4px;font:600 14px var(--disp);letter-spacing:.05em;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--amber);color:#1a1200}
@@ -278,6 +284,14 @@ html{scroll-behavior:smooth}
 
   <div class="grid">
     <div class="col">
+      <div class="card balken" role="group" aria-label="Selbst fahren">
+        <div class="fahrer">
+          <div><label>Blinkerschalter <span class="hin" style="margin:0">rastet ein</span></label>
+            <div class="seg" id="sch"><button data-v="1" aria-pressed="false">◀ Links</button><button data-v="0" aria-pressed="true">Mitte</button><button data-v="2" aria-pressed="false">Rechts ▶</button></div></div>
+          <div><label for="in-v">Tempo <output id="o-v">0 km/h</output></label><input type="range" id="in-v" min="0" max="120" step="5" value="0"></div>
+          <div><label for="in-l" title="Loslassen richtet das Motorrad wieder auf">Schräglage <output id="o-l">0°</output></label><input type="range" id="in-l" min="-35" max="35" step="1" value="0"></div>
+        </div>
+      </div>
       <div class="card szene">
         <canvas id="cv" width="960" height="570" role="img" aria-label="Motorrad von hinten auf der Straße, Blinker und Schräglage live"></canvas>
         <div class="hud"><b id="h-v">0</b><span>km/h</span></div>
@@ -315,16 +329,6 @@ html{scroll-behavior:smooth}
         <h2 style="margin-top:20px">Schaltplan</h2>
         <p class="hin planinfo"><span id="planinfo-t">Bauteil antippen: Eine Erklärseite öffnet sich, mit Schaltung und Bauteiltyp. Das Bauteil wird dabei auch auf der Platine markiert. Netzname antippen: Alle Anschlüsse mit demselben Namen sind miteinander verbunden und leuchten auf.</span> <button class="ton" id="planinfo-b" type="button" hidden>Auf der Platine zeigen</button></p>
         <div class="pcbw"><svg id="plan" role="img" aria-label="Schaltplan der Platine in Blöcken je Bauteilgruppe, Verbindungen über Netznamen"></svg></div>
-      </div>
-      <div class="card">
-        <h2>Selbst fahren</h2>
-        <div class="fahrer">
-          <div class="voll"><label>Blinkerschalter am Lenker <span class="hin" style="margin:0">rastet ein wie am echten Motorrad</span></label>
-            <div class="seg" id="sch"><button data-v="1" aria-pressed="false">◀ Links</button><button data-v="0" aria-pressed="true">Mitte</button><button data-v="2" aria-pressed="false">Rechts ▶</button></div></div>
-          <div><label for="in-v">Tempo <output id="o-v">0 km/h</output></label><input type="range" id="in-v" min="0" max="120" step="5" value="0"></div>
-          <div><label for="in-l">Schräglage <output id="o-l">0°</output></label><input type="range" id="in-l" min="-35" max="35" step="1" value="0">
-            <p class="hin">Loslassen richtet das Motorrad wieder auf.</p></div>
-        </div>
       </div>
       <div class="zwei">
         <div class="card">
