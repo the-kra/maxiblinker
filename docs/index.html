@@ -1648,7 +1648,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     }
     if (z.inKurve && !alt.inKurve) log('Kurve erkannt: ' + Math.abs(z.psi).toFixed(0) + '° Richtungsänderung');
     if (z.erinnern && !alt.erinnern) log(z.nachKurve ? 'Kurve fertig, Blinker noch an: Piepser' : cfg.n_erin > 0 && z.nBlink >= cfg.n_erin && z.tBlink < cfg.t_erin ? cfg.n_erin + ' Blinkvorgänge erreicht: Piepser' : 'Blinkzeit ' + cfg.t_erin + ' s erreicht: Piepser', 1);
-    if (z.entT >= 0 && !(alt.ent >= 0)) log('Kurve Nr. ' + z.kurven + ': Hupe „Alle meine Entchen“', 1);
+    if (z.entT >= 0 && !(alt.ent >= 0)) log('Hupe: „Alle meine Entchen“', 1);
     else if (z.hupe && !alt.hupe && z.entT < 0) log('Hupe', 1);
     if (z.fahrt !== alt.fahrt && z.aktiv && cfg.nur_fahrt) log(z.fahrt ? 'Fahrt erkannt: Blinkzeit läuft' : 'Stillstand erkannt: Blinkzeit angehalten');
     alt = {aktiv: z.aktiv, inKurve: z.inKurve, erinnern: z.erinnern, hupe: z.hupe, fahrt: z.fahrt, ent: z.entT};
