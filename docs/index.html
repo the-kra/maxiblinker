@@ -208,6 +208,38 @@ html{scroll-behavior:smooth}
 .schritte li::before{content:counter(s);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--amber);color:var(--amber);font:700 12px/18px var(--disp);text-align:center}
 .schritte b{color:var(--text);font-weight:600}
 @media (max-width:640px){.schritte{grid-template-columns:1fr}}
+#erkl{width:min(980px,96vw);max-height:92vh;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);overflow:auto}
+#erkl::backdrop{background:rgba(4,6,9,.78);backdrop-filter:blur(3px)}
+#erkl .ek{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:16px 22px 14px}
+#erkl .ezu{margin:0 0 12px}
+#erkl .ek small{display:block;color:var(--amber);font:600 12.5px var(--disp);letter-spacing:.1em;text-transform:uppercase}
+#erkl h2{font:700 26px/1.15 var(--disp);margin:2px 0 4px;letter-spacing:0;text-transform:none;color:var(--text)}
+#erkl .ek p{margin:0;color:var(--mut);font-size:15px}
+#erkl .eb{display:grid;grid-template-columns:1fr;gap:14px;padding:18px 22px 24px}
+#erkl section{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+#erkl h3{font:600 13px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+#erkl-tn{display:block;font:600 18px var(--disp)}#erkl-ta{color:var(--amber);font-size:14px}
+#erkl ul,#erkl ol{margin:8px 0 0;padding-left:20px;font-size:14.5px;line-height:1.5}
+#erkl li{margin:3px 0}
+#erkl-bild svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;font-family:var(--disp)}
+#erkl-bild .dr{fill:none;stroke:#aab4c0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#erkl-bild .koerper{fill:#12161b;stroke:#aab4c0;stroke-width:2}
+#erkl-bild .ic{fill:#12161b;stroke:#8f99a6;stroke-width:2}
+#erkl-bild .knoten,#erkl-bild .pfeil{fill:#aab4c0}
+#erkl-bild .ref{fill:var(--text);font-size:13px;font-weight:700}#erkl-bild .val{fill:var(--mut);font-size:11.5px}
+#erkl-bild .pn{fill:#c3ccd6;font-size:11px}#erkl-bild .netz{fill:#6fd3c0;font-size:11.5px;font-weight:600}#erkl-bild .vers{fill:#ff8a80;font-size:12.5px;font-weight:600}
+#erkl-bild svg.an .strom{stroke:var(--amber);stroke-width:3.5;filter:drop-shadow(0 0 5px rgba(255,171,26,.7))}
+#erkl-bild svg.an .gate{stroke:#6fd3c0;stroke-width:3}
+#erkl-bild .planklon .rahmen{fill:none;stroke:none}#erkl-bild .planklon .bt{display:none}
+#erkl-bild .planklon .feld{fill:transparent;stroke:transparent}
+#erkl-bild .planklon .netz{font-size:10px}#erkl-bild .planklon .ref{font-size:11px}#erkl-bild .planklon .val,#erkl-bild .planklon .pn{font-size:9.5px}
+#erkl-bild .planklon .dr,#erkl-bild .planklon .koerper,#erkl-bild .planklon .ic{stroke-width:1.5}
+.elive{margin:10px 0 2px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);font:600 14.5px var(--disp);min-height:40px}
+.elive.an{border-color:var(--amber);color:var(--amber)}
+#erkl-teile{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.eteil{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 11px;min-height:44px}
+.eteil b{display:block;font:600 14px var(--disp)}.eteil span{font-size:13px;color:var(--mut)}
+.eteil[aria-current]{border-color:var(--amber)}.eteil:hover{border-color:#8f99a6}
 .mess{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:14px;align-items:start}
 .oszi{background:#0a0d12;border:1px solid var(--line);border-radius:14px;padding:10px}
 .oszi canvas{display:block;width:100%;height:auto;border-radius:8px}
@@ -237,7 +269,7 @@ html{scroll-behavior:smooth}
     <p>Die Box sitzt zwischen Blinkerschalter und Lampen. Sie piepst, wenn der Blinker vergessen wird, und schaltet ihn nach Kurve, Spurwechsel oder Zeit selbst ab. Rechts läuft die App genau so, wie sie der ESP32 ausliefert.</p>
     <a class="ton" href="#messen" style="text-decoration:none;color:inherit">Platine &amp; Messen</a>
     <a class="ton" href="gehaeuse.html" style="text-decoration:none;color:inherit;margin-left:0">Gehäuse in 3D</a>
-    <button class="ton" id="ton" style="margin-left:0" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton einschalten</span></button>
+    <button class="ton" id="ton" style="margin-left:0" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton ist an</span></button>
   </header>
   <a class="runter" href="#messen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg><span><b>Runterscrollen, um an der Hardware zu messen:</b> Platine mit Verkabelung, Multimeter und Oszilloskop.</span></a>
 
@@ -277,7 +309,7 @@ html{scroll-behavior:smooth}
           <div class="pinfo" id="pinfo"><b>So wird gemessen</b><p>Die schwarze Strippe liegt auf GND, die rote auf L OUT. Fahr „Links abbiegen“: Das Multimeter springt im Blinktakt zwischen 0 V und Bordspannung. Tippe mit Rot auf L IN: Dort bleibt das Schaltersignal, auch wenn die Box schon abgeschaltet hat.</p><small>Das Oszilloskop daneben zeigt denselben Punkt als Kurve.</small></div>
         </div>
         <h2 style="margin-top:20px">Schaltplan</h2>
-        <p class="hin planinfo"><span id="planinfo-t">Bauteil antippen: Es wird auch auf der Platine markiert, und umgekehrt. Netzname antippen: Alle Anschlüsse mit demselben Namen sind miteinander verbunden und leuchten auf.</span> <button class="ton" id="planinfo-b" type="button" hidden>Auf der Platine zeigen</button></p>
+        <p class="hin planinfo"><span id="planinfo-t">Bauteil antippen: Eine Erklärseite öffnet sich, mit Schaltung und Bauteiltyp. Das Bauteil wird dabei auch auf der Platine markiert. Netzname antippen: Alle Anschlüsse mit demselben Namen sind miteinander verbunden und leuchten auf.</span> <button class="ton" id="planinfo-b" type="button" hidden>Auf der Platine zeigen</button></p>
         <div class="pcbw"><svg id="plan" role="img" aria-label="Schaltplan der Platine in Blöcken je Bauteilgruppe, Verbindungen über Netznamen"></svg></div>
       </div>
       <div class="card">
@@ -692,7 +724,7 @@ if (typeof module !== 'undefined') module.exports = {MaxiLogik, MAXI_WERK};
 
 // Fahrphysik der Simulation: liefert der Logik dieselben Größen wie der Lagesensor am Motorrad.
 function MaxiWelt() {
-  const w = {v: 0, vSoll: 0, lean: 0, leanSoll: 0, schalter: 0, gz: 0, ax: 0, vib: 0, ub: 12.6, weg: 0, kurs: 0, t: 0, bremse: 3.5};   // bremse: Verzögerung in m/s² (Notbremsung 8)
+  const w = {v: 0, vSoll: 0, lean: 0, leanSoll: 0, schalter: 0, gz: 0, ax: 0, vib: 0, ub: 12.6, weg: 0, kurs: 0, t: 0, bremse: 3.5, quer: 0, querSoll: 0};   // bremse: Verzögerung in m/s² (Notbremsung 8)
   w.schritt = dt => {
     w.t += dt;
     const vAlt = w.v, dv = w.vSoll / 3.6 - w.v, amax = (dv > 0 ? 3.2 : w.bremse) * dt;
@@ -703,6 +735,7 @@ function MaxiWelt() {
     w.gz = w.v > 0.8 ? 9.81 * Math.tan(w.lean * Math.PI / 180) / Math.max(w.v, 3) * 180 / Math.PI : 0;   // Kurvenfahrt im Gleichgewicht
     w.vib = w.v > 0.3 ? 0.05 + 0.006 * w.v : 0.015;                       // Leerlauf vibriert wenig, Fahrt deutlich
     w.ub = w.v > 0.3 ? 14.1 : 13.2;
+    w.quer += Math.max(-.42 * dt, Math.min(.42 * dt, w.querSoll - w.quer));     // Spurwechsel dauert gut 2 s
     w.weg += w.v * dt; w.kurs += w.gz * dt;
   };
   w.sensor = () => ({schalter: w.schalter, roll: w.lean, gz: w.gz, ax: w.ax, vib: w.vib});
@@ -716,13 +749,14 @@ const MAXI_SZENARIEN = {
     start: {v: 50}, ablauf: [[0.5, {schalter: 1}], [1.5, {v: 20}], [4.5, {lean: 15}], [7.9, {lean: 0, v: 55}], [14, {ende: 1}]]},
   abbiegen: {name: 'Rechts abbiegen', text: 'Blinker rechts, bremsen, 90° abbiegen, Gas geben. Der Schalter bleibt eingerastet.',
     start: {v: 50}, ablauf: [[0.5, {schalter: 2}], [1.5, {v: 20}], [4.5, {lean: -15}], [7.9, {lean: 0, v: 55}], [14, {ende: 1}]]},
-  spur: {name: 'Spurwechsel links', text: 'Bei 80 km/h nach links wechseln: kurz hinein- und wieder herauslenken.',
-    start: {v: 80}, ablauf: [[0.5, {schalter: 1}], [2.0, {lean: 8}], [3.3, {lean: -8}], [4.6, {lean: 0}], [10, {ende: 1}]]},
+  spur: {name: 'Spurwechsel', text: 'Bei 80 km/h von der rechten auf die linke Spur und wieder zurück. Die Box schaltet den Blinker nach jedem Wechsel selbst ab.',
+    start: {v: 80}, ablauf: [[0.5, {schalter: 1}], [2.0, {lean: 8, quer: 1}], [3.3, {lean: -8}], [4.6, {lean: 0}], [7.0, {schalter: 0}],
+      [8.5, {schalter: 2}], [10.0, {lean: -8, quer: 0}], [11.3, {lean: 8}], [12.6, {lean: 0}], [18, {ende: 1}]]},
   notbrems: {name: 'Notbremsung', text: 'Vollbremsung aus 90 km/h: Der Warnblinker geht von selbst an, erst schnell, dann normal bis zur Weiterfahrt.',
     start: {v: 90}, ablauf: [[1.0, {v: 0, bremse: 8}], [8.0, {v: 50, bremse: 3.5}], [13, {ende: 1}]]},
   vergessen: {name: 'Blinker vergessen', text: 'Geradeaus mit 70 km/h, der Blinker bleibt an. Erst piepst es, dann schaltet die Box ab.',
     start: {v: 70}, ablauf: [[0.5, {schalter: 2}], [200, {ende: 1}]]},
-  ampel: {name: 'Ampel, dann links', text: 'Stehen mit Blinker links: die Zeit ist angehalten. Dann anfahren und abbiegen.',
+  ampel: {name: 'Ampel, dann links', text: 'Bei Rot stehen mit Blinker links: die Blinkzeit ist angehalten. Bei Grün anfahren und abbiegen.',
     start: {v: 0}, ablauf: [[0.5, {schalter: 1}], [9, {v: 22}], [11.5, {lean: 15}], [15, {lean: 0, v: 50}], [21, {ende: 1}]]}
 };
 if (typeof module !== 'undefined') module.exports = {MAXI_SZENARIEN};
@@ -1001,10 +1035,11 @@ function MaxiPlatine(PD, opt) {
     else { for (const r in teilEl) teilEl[r].classList.remove('sel'); marke.forEach(m => m.classList.remove('sel')); zeile.forEach(z => z.classList.remove('sel')); }
     for (const r in teilEl) teilEl[r].classList.toggle('sel1', r === ref);
     const n = [...new Set((t.pins || []).map(p => p[1]))];
-    $('pinfo').innerHTML = '<b></b><p></p><small></small><button class="ton zeig" type="button">Im Schaltplan zeigen</button>';
+    $('pinfo').innerHTML = '<b></b><p></p><small></small><button class="ton zeig" type="button">Bauteil erklären</button> <button class="ton zeig" type="button">Im Schaltplan zeigen</button>';
     $('pinfo').children[0].textContent = ref + ' · ' + maxiWert(t.wert); $('pinfo').children[1].textContent = MAXI_ROLLEN[ref] || '';
     $('pinfo').children[2].textContent = 'Netze: ' + n.join(', ') + (gi != null ? ' · Gruppe ' + (gi + 1) + ' · ' + MAXI_GRUPPEN[gi].n : '');
-    $('pinfo').children[3].addEventListener('click', () => opt.onZeig && opt.onZeig(ref));
+    $('pinfo').children[3].addEventListener('click', () => opt.onErkl && opt.onErkl(ref));
+    $('pinfo').children[4].addEventListener('click', () => opt.onZeig && opt.onZeig(ref));
     if (!still && opt.onTeil) opt.onTeil(ref);
   }
   function hover(ref, an) { if (teilEl[ref]) teilEl[ref].classList.toggle('hov', !!an); }
@@ -1199,7 +1234,159 @@ function MaxiSchaltplan(PD, opt) {
   function hover(ref, an) { if (symEl[ref]) symEl[ref].classList.toggle('hov', !!an); }
   function zeig(ref) { const e = symEl[ref] || sv; e.scrollIntoView({block: 'center', behavior: 'smooth'}); }
   $('planinfo-b').addEventListener('click', () => opt.onZeig && opt.onZeig($('planinfo-b').dataset.ref));
-  return {markiere, gruppe, hover, zeig};
+  return {markiere, gruppe, hover, zeig, block: ref => blockVon[ref]};
+}
+
+// Erklär-Unterseite je Bauteil: welches Bauteil es ist, wie die Schaltung drumherum arbeitet, und was sie gerade tut.
+const MAXI_TYPEN = {
+  esp: ['ESP32-C3-WROOM-02 von Espressif', 'Funkmodul mit Mikrocontroller', ['32-Bit-Rechner (RISC-V, 160 MHz) mit 4 MB Speicher', 'WLAN 2,4 GHz und Bluetooth LE, Antenne auf dem Modul', 'läuft mit 3,3 V; die Ein- und Ausgänge vertragen höchstens 3,3 V']],
+  imu: ['LSM6DS3TR-C von ST', 'Lagesensor (Beschleunigung und Drehrate)', ['misst Beschleunigung in drei Achsen und Drehrate in drei Achsen', 'spricht über zwei Leitungen (I²C: SDA und SCL) mit dem Rechner', 'winziges Gehäuse, 2,5 × 3 mm, die Anschlüsse liegen unter dem Bauteil']],
+  buck: ['TPS560430X3F von Texas Instruments', 'Schaltregler (Abwärtswandler)', ['macht aus bis zu 36 V feste 3,3 V, bis 600 mA', 'schaltet sehr schnell ein und aus und verliert dabei kaum Wärme', 'braucht dazu die Drossel L1 und die Kondensatoren daneben']],
+  hss: ['BTS5045-1EJA von Infineon', 'Geschützter Lampenschalter (Highside-Schalter)', ['ein MOSFET mit eingebauter Ansteuerung, schaltet die Plus-Seite der Lampen', 'Einschaltwiderstand rund 45 mΩ', 'schaltet bei Kurzschluss, Überlast und Übertemperatur selbst ab', 'meldet am Anschluss IS einen kleinen Strom, der dem Lampenstrom entspricht']],
+  nmos: ['AO3400A', 'N-Kanal-MOSFET im Gehäuse SOT-23', ['Schalttransistor mit drei Anschlüssen: Gate (G), Drain (D), Source (S)', 'verträgt 30 V und rund 5 A', 'leitet schon mit 3,3 V am Gate voll durch (Logikpegel-Typ), Einschaltwiderstand unter 0,05 Ω', 'am Gate fließt kein Dauerstrom: der Rechner steuert nur mit Spannung']],
+  schottky: ['SS34', 'Schottky-Diode 3 A, 40 V', ['lässt Strom nur in eine Richtung durch', 'an ihr fallen im Betrieb nur etwa 0,3 bis 0,5 V ab']],
+  tvs: ['SMBJ-Schutzdiode (TVS)', 'Überspannungs-Schutzdiode, 600 W Spitzenleistung', ['im Normalbetrieb sperrt sie und tut nichts', 'steigt die Spannung über ihren Grenzwert, leitet sie schlagartig und kappt die Spitze']],
+  led: ['LED rot, Bauform 0603', 'Leuchtdiode', ['leuchtet, wenn Strom von der Anode zur Kathode fließt', 'braucht immer einen Vorwiderstand, der den Strom begrenzt']],
+  drossel: ['Speicherdrossel 12 µH, geschirmt', 'Spule', ['speichert Energie im Magnetfeld und gibt sie gleichmäßig wieder ab', 'glättet den Strom des Schaltreglers']],
+  r: ['Widerstand, Bauform 0603, 1 %', 'Widerstand', ['begrenzt Strom oder teilt Spannung', 'Bauform 0603 heißt: 1,6 × 0,8 mm']],
+  c: ['Keramikkondensator', 'Kondensator', ['speichert kurzzeitig Ladung', 'glättet die Versorgung oder filtert Störungen aus einem Messsignal']],
+  taster: ['Taster PTS810', 'Taster', ['verbindet beim Drücken den Anschluss mit Masse']],
+  usb: ['USB-C-Buchse', 'Steckverbinder', ['führt 5 V und die zwei Datenleitungen zum Rechner', 'nur für den Schreibtisch: Firmware aufspielen und testen']],
+  klemme: ['Schraubklemme 9-polig, Raster 3,5 mm', 'Anschlussklemme', ['hier werden alle Leitungen vom Motorrad angeschraubt']]
+};
+function maxiTyp(ref) {
+  const fest = {U1: 'esp', U2: 'imu', U3: 'buck', U4: 'hss', U5: 'hss', D1: 'schottky', D5: 'schottky', D2: 'tvs', D4: 'tvs', D6: 'led', L1: 'drossel', J1: 'klemme', J2: 'usb'};
+  return MAXI_TYPEN[fest[ref] || {Q: 'nmos', R: 'r', C: 'c', S: 'taster'}[ref[0]]];
+}
+const V = x => x.toFixed(x < 10 ? 2 : 1).replace('.', ',') + ' V';
+// je Gruppe (Reihenfolge wie MAXI_GRUPPEN): bild, Schritte, Live-Zustand aus Logik z und Messwerten m
+const MAXI_SCHALTUNG = [
+  {wie: ['Der Rechner fragt alle paar Millisekunden den Lagesensor ab und liest die Schalter-Eingänge.', 'Daraus entscheidet das Programm, ob geblinkt, gepiepst oder abgeschaltet wird.', 'Über seine Ausgänge steuert er Lampenschalter, Hupe, Piepser und Status-LED.', 'Gleichzeitig spannt er ein eigenes WLAN auf und liefert die Handy-App aus.'],
+    live: (z, m) => [1, 'Ausgänge jetzt: Lampe links ' + V(m[10]) + ', Lampe rechts ' + V(m[11]) + ', Piepser ' + (z.piep ? '3,30 V' : '0,00 V') + ', Hupe ' + (z.hupe ? '3,30 V' : '0,00 V')]},
+  {wie: ['Der Sensor misst, wie stark das Motorrad beschleunigt, bremst und sich dreht.', 'Aus der Drehrate erkennt die Box eine Kurve: Sie zählt die Richtungsänderung mit.', 'Aus der Beschleunigung nach vorne erkennt sie Anfahren, Fahrt und eine Notbremsung.', 'Die Werte gehen über die Leitungen SDA und SCL zum Rechner. R3 und R4 ziehen beide Leitungen auf 3,3 V.'],
+    live: (z, m) => [Math.abs(m[13]) > 2, 'Jetzt: Drehrate ' + m[13].toFixed(1).replace('.', ',') + ' °/s, Schräglage ' + m[14].toFixed(0) + '°']},
+  {wie: ['Der Regler schaltet die Bordspannung sehr schnell ein und aus.', 'Die Drossel L1 und der Kondensator C4 machen daraus eine glatte Gleichspannung von 3,3 V.', 'So geht kaum Energie als Wärme verloren, anders als bei einem einfachen Längsregler.', 'C2 puffert den Eingang, C1 hilft dem Schalttransistor im Regler.'],
+    live: (z, m) => [1, 'Jetzt: Eingang ' + V(m[0] - .35) + ' → Ausgang ' + V(m[9])]},
+  {wie: ['D1 sitzt in der Plus-Leitung zur Elektronik. Sind Plus und Minus vertauscht, sperrt sie, und nichts geht kaputt.', 'D2 liegt hinter D1 gegen Masse. Sie kappt Spannungsspitzen aus dem Bordnetz, bevor sie den Regler erreichen.', 'Die Lampenschalter hängen direkt am Bordnetz, sie sind selbst geschützt.'],
+    live: (z, m) => [1, 'Jetzt: Bordnetz ' + V(m[0]) + ', hinter D1 ' + V(m[0] - .35)]},
+  {bild: 'hss', s: 0, wie: ['Der Rechner legt 3,3 V an den Eingang IN (über R5).', 'Der Schalter verbindet dann +12 V mit der Klemme L OUT: Die linken Blinker leuchten.', 'Nimmt der Rechner die 3,3 V weg, sind die Lampen aus. So entsteht das Blinken.', 'Bei Kurzschluss oder Überlast schaltet der Baustein selbst ab.', 'Am Anschluss IS fließt ein kleiner Messstrom, der dem Lampenstrom entspricht.'],
+    live: (z, m) => [z.lampL, 'Jetzt: IN ' + V(m[10]) + ' → L OUT ' + V(m[4]) + (z.lampL ? ' · Lampen leuchten' : ' · Lampen aus')]},
+  {bild: 'hss', s: 1, wie: ['Der Rechner legt 3,3 V an den Eingang IN (über R10).', 'Der Schalter verbindet dann +12 V mit der Klemme R OUT: Die rechten Blinker leuchten.', 'Nimmt der Rechner die 3,3 V weg, sind die Lampen aus. So entsteht das Blinken.', 'Bei Kurzschluss oder Überlast schaltet der Baustein selbst ab.', 'Am Anschluss IS fließt ein kleiner Messstrom, der dem Lampenstrom entspricht.'],
+    live: (z, m) => [z.lampR, 'Jetzt: IN ' + V(m[11]) + ' → R OUT ' + V(m[5]) + (z.lampR ? ' · Lampen leuchten' : ' · Lampen aus')]},
+  {wie: ['Beide Lampenschalter schicken ihren Messstrom in den Widerstand R8.', 'An R8 entsteht daraus eine Spannung: je mehr Lampenstrom, desto höher.', 'R9 und C10 filtern und schützen, dann misst der Rechner die Spannung.', 'So merkt die Box, ob eine Lampe durchgebrannt ist: Der Strom ist dann zu klein.'],
+    live: (z, m) => [m[12] > .1, 'Jetzt: Spannung an R8 ' + V(m[12]) + ' ≙ Lampenstrom ' + (m[12] * 2.61).toFixed(1).replace('.', ',') + ' A']},
+  {bild: 'low', last: 'Hupe', klemme: 'HUPE', q: 'Q1 ‖ Q2', rg: 'R23', rp: 'R24', d: 'D4', io: 'IO7',
+    wie: ['Die Hupe hängt mit einer Seite an +12 V. Die andere Seite kommt an die Klemme HUPE.', 'Liegt am Gate 0 V, sperrt der Transistor: Es fließt kein Strom, die Hupe ist still.', 'Legt der Rechner 3,3 V ans Gate (über R23), leitet der Transistor zwischen Drain und Source.', 'Die Klemme HUPE liegt dann auf Masse, der Stromkreis ist geschlossen: Die Hupe tönt.', 'R24 zieht das Gate auf 0 V, solange der Rechner noch startet. So hupt nichts von selbst.', 'Q1 und Q2 arbeiten parallel und teilen sich den Strom. D4 fängt die Spannungsspitze ab, wenn die Hupenspule abschaltet.'],
+    live: (z, m) => [z.hupe, 'Jetzt: Gate ' + (z.hupe ? '3,30 V' : '0,00 V') + ' → Transistor ' + (z.hupe ? 'leitet' : 'sperrt') + ' → Klemme HUPE ' + V(m[6])]},
+  {bild: 'low', last: 'Piepser', klemme: 'PIEP−', q: 'Q3', rg: 'R25', rp: 'R26', io: 'IO20',
+    wie: ['Der Piepser hängt mit Plus an der Klemme PIEP+ (12 V), mit Minus an der Klemme PIEP−.', 'Liegt am Gate 0 V, sperrt der Transistor: Es fließt kein Strom, der Piepser ist still.', 'Legt der Rechner 3,3 V ans Gate (über R25), leitet der Transistor zwischen Drain und Source.', 'PIEP− liegt dann auf Masse, der Stromkreis ist geschlossen: Es piepst.', 'R26 zieht das Gate auf 0 V, solange der Rechner noch startet.'],
+    live: (z, m) => [z.piep, 'Jetzt: Gate ' + (z.piep ? '3,30 V' : '0,00 V') + ' → Transistor ' + (z.piep ? 'leitet' : 'sperrt') + ' → Klemme PIEP− ' + V(m[8])]},
+  {bild: 'teiler', wie: ['Vom Blinkerschalter kommen 12 V. Der Rechner verträgt aber höchstens 3,3 V.', 'Zwei Widerstände teilen die Spannung: 47 kΩ oben, 10 kΩ unten. Übrig bleibt rund ein Sechstel.', 'Aus 12 V werden so etwa 2,1 V, die der Rechner misst.', 'Der Kondensator filtert Störungen aus dem Bordnetz.', 'Genauso sind R IN (R17, R18, C12) und die Messung der Bordspannung (R19, R20, C13) aufgebaut.'],
+    live: (z, m) => [m[15] > .3, 'Jetzt: Klemme L IN ' + V(m[2]) + ' → am Rechner ' + V(m[15]) + ' · R IN ' + V(m[3]) + ' → ' + V(m[16])]},
+  {wie: ['Über die Buchse kommt am Schreibtisch die Firmware auf den Rechner.', 'D5 lässt die 5 V vom USB herein, aber keinen Strom vom Bordnetz ins Kabel zurück.', 'R13 und R14 sagen dem Netzteil, dass ein Gerät angeschlossen ist.', 'Taster Reset startet neu. Taster Boot beim Start gedrückt halten = Programmiermodus.'],
+    live: () => [0, 'Am Motorrad ist die Buchse unbenutzt.']},
+  {wie: ['Der Rechner schaltet seinen Ausgang auf 3,3 V.', 'Der Strom fließt durch den Vorwiderstand R22 und die LED nach Masse: Sie leuchtet.', 'R22 begrenzt den Strom auf wenige Milliampere.', 'Die LED blinkt im Takt der Blinker mit und zeigt beim Start, dass die Box läuft.'],
+    live: z => [z.lampL || z.lampR, 'Jetzt: LED ' + (z.lampL || z.lampR ? 'an' : 'aus')]}
+];
+
+function MaxiErklaerung(PD, opt) {
+  const teil = {}; PD.teile.forEach(t => teil[t.ref] = t);
+  const grVon = {}; MAXI_GRUPPEN.forEach((g, i) => g.refs.forEach(r => grVon[r] = i));
+  const w = ref => teil[ref] ? maxiWert(teil[ref].wert) : '';
+  const d = document.createElement('dialog'); d.id = 'erkl'; d.setAttribute('aria-labelledby', 'erkl-h');
+  d.innerHTML = '<div class="ek"><button class="ton ezu" type="button">← Zurück zur Simulation</button><small id="erkl-g"></small><h2 id="erkl-h"></h2><p id="erkl-r"></p></div>' +
+    '<div class="eb"><section><h3>Das Bauteil</h3><b id="erkl-tn"></b><span id="erkl-ta"></span><ul id="erkl-tl"></ul></section>' +
+    '<section class="breit"><h3 id="erkl-sh"></h3><div id="erkl-bild"></div><p class="elive" id="erkl-live" aria-live="off"></p><ol id="erkl-wie"></ol></section>' +
+    '<section class="breit"><h3>Alle Bauteile dieser Schaltung</h3><div id="erkl-teile"></div></section></div>';
+  document.body.appendChild(d);
+  const $ = id => document.getElementById(id);
+  d.querySelector('.ezu').onclick = () => d.close();
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  let gi = null;
+
+  const txt = (x, y, s, k, a) => `<text x="${x}" y="${y}" class="${k || ''}" text-anchor="${a || 'start'}">${s}</text>`;
+  const gnd = (x, y) => `<path class="dr" d="M${x - 10} ${y}H${x + 10}M${x - 6} ${y + 5}H${x + 6}M${x - 2} ${y + 10}H${x + 2}"/>`;
+  function low(s) {
+    return `<svg viewBox="0 0 470 300" role="img" aria-label="Schaltbild: Transistor schaltet ${s.last} gegen Masse">
+      ${txt(300, 20, '+12 V', 'vers', 'middle')}<path class="dr strom" d="M300 26V46"/>
+      <rect class="koerper" x="262" y="46" width="76" height="40" rx="6"/>${txt(300, 71, s.last, 'ref', 'middle')}
+      <path class="dr strom" d="M300 86V140H282M282 176H300V246"/>${gnd(300, 246)}
+      <circle class="knoten" cx="300" cy="112" r="3.5"/>${txt(310, 108, 'Klemme ' + s.klemme, 'netz')}
+      <path class="dr" d="M282 132V184"/><path class="dr" d="M274 138V178M274 158H246"/>
+      <path class="pfeil" d="M300 176l-9 -5v10z"/>
+      ${txt(310, 145, 'D', 'pn')}${txt(310, 182, 'S', 'pn')}${txt(262, 150, 'G', 'pn', 'end')}
+      ${txt(318, 164, s.q, 'ref')}${txt(318, 178, 'AO3400A', 'val')}
+      <rect class="koerper" x="196" y="151" width="50" height="14" rx="2"/>${txt(221, 143, s.rg + ' · ' + w(s.rg), 'val', 'middle')}
+      <path class="dr gate" d="M196 158H96"/><circle class="knoten" cx="258" cy="158" r="0"/>
+      <rect class="ic" x="14" y="138" width="82" height="40" rx="6"/>${txt(55, 155, 'Rechner', 'ref', 'middle')}${txt(55, 169, s.io, 'val', 'middle')}
+      <path class="dr" d="M254 158V196"/><circle class="knoten" cx="254" cy="158" r="3.5"/>
+      <rect class="koerper" x="247" y="196" width="14" height="38" rx="2"/><path class="dr" d="M254 234V246"/>${gnd(254, 246)}
+      ${txt(240, 219, s.rp + ' · ' + w(s.rp), 'val', 'end')}
+      ${s.d ? `<path class="dr" d="M300 112H376V160M376 180V246"/><path class="koerper" d="M366 180H386L376 162Z"/><path class="dr" d="M364 160H388"/>${gnd(376, 246)}${txt(392, 168, s.d, 'ref')}${txt(392, 182, 'Schutzdiode', 'val')}` : ''}
+      ${txt(14, 290, 'Leitet der Transistor, fließt der Strom auf dem hervorgehobenen Weg.', 'val')}</svg>`;
+  }
+  function hss(s) {
+    const u = s.s ? 'U5' : 'U4', ri = s.s ? 'R10' : 'R5', aus = s.s ? 'R OUT' : 'L OUT';
+    return `<svg viewBox="0 0 470 300" role="img" aria-label="Schaltbild: Lampenschalter legt 12 Volt auf ${aus}">
+      ${txt(300, 20, '+12 V (Bordnetz)', 'vers', 'middle')}<path class="dr strom" d="M300 26V60"/>
+      <rect class="ic" x="240" y="60" width="120" height="84" rx="6"/>${txt(300, 96, u, 'ref', 'middle')}${txt(300, 111, 'BTS5045-1EJA', 'val', 'middle')}
+      ${txt(300, 74, 'VS', 'pn', 'middle')}${txt(300, 139, 'OUT', 'pn', 'middle')}${txt(246, 90, 'IN', 'pn')}${txt(246, 126, 'IS', 'pn')}
+      <path class="dr strom" d="M300 144V178"/><circle class="knoten" cx="300" cy="162" r="3.5"/>${txt(310, 166, 'Klemme ' + aus, 'netz')}
+      <rect class="koerper" x="262" y="178" width="76" height="40" rx="6"/>${txt(300, 203, 'Blinker', 'ref', 'middle')}
+      <path class="dr strom" d="M300 218V246"/>${gnd(300, 246)}
+      <rect class="koerper" x="150" y="79" width="50" height="14" rx="2"/>${txt(175, 71, ri + ' · ' + w(ri), 'val', 'middle')}
+      <path class="dr gate" d="M240 86H200M150 86H96"/>
+      <rect class="ic" x="14" y="66" width="82" height="40" rx="6"/>${txt(55, 83, 'Rechner', 'ref', 'middle')}${txt(55, 97, 'Ausgang', 'val', 'middle')}
+      <path class="dr" d="M240 122H175V196"/><rect class="koerper" x="168" y="196" width="14" height="38" rx="2"/><path class="dr" d="M175 234V246"/>${gnd(175, 246)}
+      ${txt(160, 219, 'R8 · ' + w('R8'), 'val', 'end')}<circle class="knoten" cx="175" cy="160" r="3.5"/><path class="dr" d="M175 160H96"/>
+      <rect class="ic" x="14" y="140" width="82" height="40" rx="6"/>${txt(55, 157, 'Rechner', 'ref', 'middle')}${txt(55, 171, 'misst Strom', 'val', 'middle')}
+      ${txt(14, 290, 'Der Schalter sitzt in der Plus-Leitung: Die Lampen bleiben fest an Masse.', 'val')}</svg>`;
+  }
+  function teiler() {
+    return `<svg viewBox="0 0 470 300" role="img" aria-label="Schaltbild: Spannungsteiler am Eingang L IN">
+      <rect class="ic" x="14" y="30" width="110" height="40" rx="6"/>${txt(69, 47, 'Blinkerschalter', 'ref', 'middle')}${txt(69, 61, 'Klemme L IN · 12 V', 'val', 'middle')}
+      <path class="dr strom" d="M124 50H220V70"/><rect class="koerper" x="213" y="70" width="14" height="44" rx="2"/>${txt(236, 96, 'R15 · ' + w('R15'), 'val')}
+      <path class="dr strom" d="M220 114V160"/><circle class="knoten" cx="220" cy="136" r="3.5"/>
+      <rect class="koerper" x="213" y="160" width="14" height="44" rx="2"/>${txt(206, 186, 'R16 · ' + w('R16'), 'val', 'end')}
+      <path class="dr strom" d="M220 204V246"/>${gnd(220, 246)}
+      <path class="dr gate" d="M220 136H360"/><rect class="ic" x="360" y="116" width="96" height="40" rx="6"/>${txt(408, 133, 'Rechner', 'ref', 'middle')}${txt(408, 147, 'misst ≈ 2,1 V', 'val', 'middle')}
+      <circle class="knoten" cx="300" cy="136" r="3.5"/><path class="dr" d="M300 136V178M290 178H310M290 185H310M300 185V246"/>${gnd(300, 246)}${txt(316, 186, 'C11 · ' + w('C11'), 'val')}
+      ${txt(14, 290, 'Teilverhältnis 10 / (47 + 10): aus 12 V werden rund 2,1 V.', 'val')}</svg>`;
+  }
+  function block(ref) {
+    const b = opt.block && opt.block(ref); if (!b) return '';
+    const k = b.cloneNode(true), r = b.querySelector('.rahmen'); k.removeAttribute('transform'); k.classList.remove('sel');
+    k.querySelectorAll('.sel1,.hov,.netsel').forEach(e => e.classList.remove('sel1', 'hov', 'netsel'));
+    k.querySelectorAll('[tabindex]').forEach(e => e.removeAttribute('tabindex'));
+    return `<svg class="planklon" viewBox="-2 -2 ${+r.getAttribute('width') + 4} ${+r.getAttribute('height') + 4}" role="img" aria-label="Schaltplan dieser Gruppe">${k.outerHTML}</svg>`;
+  }
+  function zeige(ref) {
+    const t = teil[ref]; if (!t) return;
+    gi = grVon[ref] != null ? grVon[ref] : null;
+    const typ = maxiTyp(ref), g = gi != null ? MAXI_GRUPPEN[gi] : null, s = gi != null ? MAXI_SCHALTUNG[gi] : null;
+    $('erkl-g').textContent = g ? 'Gruppe ' + (gi + 1) + ' · ' + g.n : 'Anschluss';
+    $('erkl-h').textContent = ref + ' · ' + maxiWert(t.wert); $('erkl-r').textContent = MAXI_ROLLEN[ref] || '';
+    $('erkl-tn').textContent = /^[RC]/.test(ref) ? maxiWert(t.wert) + ' · ' + typ[0] : typ[0]; $('erkl-ta').textContent = typ[1];
+    $('erkl-tl').innerHTML = ''; typ[2].forEach(x => { const li = document.createElement('li'); li.textContent = x; $('erkl-tl').appendChild(li); });
+    $('erkl-sh').textContent = g ? 'So arbeitet die Schaltung „' + g.n + '“' : 'Die Klemmen';
+    $('erkl-bild').innerHTML = s ? (s.bild === 'low' ? low(s) : s.bild === 'hss' ? hss(s) : s.bild === 'teiler' ? teiler() : block(ref)) : block(ref);
+    $('erkl-wie').innerHTML = ''; (s ? s.wie : MAXI_KLEMMEN.map(k => k[0] + ': ' + k[1])).forEach(x => { const li = document.createElement('li'); li.textContent = x; $('erkl-wie').appendChild(li); });
+    const liste = $('erkl-teile'); liste.innerHTML = '';
+    (g ? g.refs : ['J1']).forEach(r => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'eteil'; if (r === ref) b.setAttribute('aria-current', 'true');
+      b.innerHTML = '<b></b><span></span>'; b.children[0].textContent = r + ' · ' + w(r); b.children[1].textContent = MAXI_ROLLEN[r] || '';
+      b.onclick = () => { zeige(r); opt.onTeil && opt.onTeil(r); }; liste.appendChild(b);
+    });
+    $('erkl-live').textContent = '';
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+  }
+  function live(z, m) {
+    if (!d.open || gi == null) return;
+    const [an, t] = MAXI_SCHALTUNG[gi].live(z, m), svg = $('erkl-bild').firstElementChild;
+    $('erkl-live').textContent = t; $('erkl-live').classList.toggle('an', !!an); if (svg) svg.classList.toggle('an', !!an);
+  }
+  return {zeige, live};
 }
 
 const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","pins":[["1","CB"],["2","SW"]],"wert":"100n","x":-17.62,"y":-17.58,"w":2.45,"h":0.95},{"ref":"C10","pins":[["1","IS_S"],["2","GND"]],"wert":"100n","x":-0.47,"y":3.97,"w":0.95,"h":2.45},{"ref":"C11","pins":[["1","LIN_S"],["2","GND"]],"wert":"100n","x":12.92,"y":-17.12,"w":0.95,"h":2.45},{"ref":"C12","pins":[["1","RIN_S"],["2","GND"]],"wert":"100n","x":18.03,"y":-13.92,"w":0.95,"h":2.45},{"ref":"C13","pins":[["1","UB_S"],["2","GND"]],"wert":"100n","x":14.62,"y":-13.92,"w":0.95,"h":2.45},{"ref":"C2","pins":[["1","VLOG"],["2","GND"]],"wert":"4u7_50V","x":-13.2,"y":-17.25,"w":1.8,"h":4.1},{"ref":"C4","pins":[["1","3V3"],["2","GND"]],"wert":"22u","x":-12.62,"y":-10.65,"w":1.45,"h":2.9},{"ref":"C6","pins":[["1","GND"],["2","3V3"]],"wert":"100n","x":-13.22,"y":-12.58,"w":2.45,"h":0.95},{"ref":"C7","pins":[["1","EN"],["2","GND"]],"wert":"1u","x":-12.28,"y":-3.03,"w":0.95,"h":2.45},{"ref":"C8","pins":[["1","3V3"],["2","GND"]],"wert":"100n","x":-6.08,"y":-0.62,"w":0.95,"h":2.45},{"ref":"C9","pins":[["1","3V3"],["2","GND"]],"wert":"100n","x":0.12,"y":-0.62,"w":0.95,"h":2.45},{"ref":"D1","pins":[["1","VLOG"],["2","VBAT"]],"wert":"SS34","x":-18.8,"y":7.35,"w":1.8,"h":6.5},{"ref":"D2","pins":[["1","VLOG"],["2","GND"]],"wert":"SMBJ24A","x":-14.05,"y":7.2,"w":2.3,"h":6.8},{"ref":"D4","pins":[["1","HUPE"],["2","GND"]],"wert":"SMBJ18A","x":16.45,"y":6.9,"w":2.3,"h":6.8},{"ref":"D5","pins":[["1","VLOG"],["2","VBUS"]],"wert":"SS34","x":7.3,"y":-3.25,"w":1.8,"h":6.5},{"ref":"D6","pins":[["1","GND"],["2","LED_A"]],"wert":"LED_rot","x":12.92,"y":-7.53,"w":0.95,"h":2.45},{"ref":"H1","pins":[],"wert":"M2","x":-18.7,"y":-22.5,"w":2.2,"h":2.2},{"ref":"H2","pins":[],"wert":"M2","x":16.5,"y":-22.5,"w":2.2,"h":2.2},{"ref":"H3","pins":[],"wert":"M2","x":-19.3,"y":19.1,"w":2.2,"h":2.2},{"ref":"H4","pins":[],"wert":"M2","x":17.1,"y":19.1,"w":2.2,"h":2.2},{"ref":"J1","pins":[["1","VBAT"],["2","GND"],["3","LIN"],["4","RIN"],["5","LOUT"],["6","ROUT"],["7","HUPE"],["8","VBAT"],["9","PIEPN"]],"wert":"KLEMME_9P","x":-16.2,"y":15.8,"w":32.4,"h":8.6},{"ref":"J2","pins":[["A1","GND"],["A4","VBUS"],["A5","CC1"],["A6","USB_DP"],["A7","USB_DM"],["A9","VBUS"],["B1","GND"],["B4","VBUS"],["B5","CC2"],["B6","USB_DP"],["B7","USB_DM"],["B9","VBUS"],["SH","GND"],["A12","GND"],["B12","GND"]],"wert":"USB-C","x":11.53,"y":-4.02,"w":6.62,"h":9.64},{"ref":"L1","pins":[["1","SW"],["2","3V3"]],"wert":"12uH","x":-17.85,"y":-12.05,"w":3.7,"h":4.1},{"ref":"Q1","pins":[["1","HG"],["2","GND"],["3","HUPE"]],"wert":"AO3400A","x":7.75,"y":7.12,"w":2.5,"h":3.35},{"ref":"Q2","pins":[["1","HG"],["2","GND"],["3","HUPE"]],"wert":"AO3400A","x":11.35,"y":7.12,"w":2.5,"h":3.35},{"ref":"Q3","pins":[["1","PG"],["2","GND"],["3","PIEPN"]],"wert":"AO3400A","x":-19.17,"y":2.95,"w":3.35,"h":2.5},{"ref":"R1","pins":[["1","3V3"],["2","EN"]],"wert":"10k","x":-12.28,"y":-6.62,"w":0.95,"h":2.45},{"ref":"R10","pins":[["1","R_IO"],["2","INR"]],"wert":"4k7","x":1.53,"y":3.97,"w":0.95,"h":2.45},{"ref":"R11","pins":[["1","GND"],["2","GNDR"]],"wert":"150R","x":3.33,"y":3.97,"w":0.95,"h":2.45},{"ref":"R12","pins":[["1","3V3"],["2","DENR"]],"wert":"4k7","x":5.12,"y":3.97,"w":0.95,"h":2.45},{"ref":"R13","pins":[["1","CC1"],["2","GND"]],"wert":"5k1","x":15.53,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R14","pins":[["1","CC2"],["2","GND"]],"wert":"5k1","x":18.03,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R15","pins":[["1","LIN_S"],["2","LIN"]],"wert":"47k","x":14.62,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R16","pins":[["1","LIN_S"],["2","GND"]],"wert":"10k","x":11.22,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R17","pins":[["1","RIN_S"],["2","RIN"]],"wert":"47k","x":18.03,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R18","pins":[["1","RIN_S"],["2","GND"]],"wert":"10k","x":16.33,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R19","pins":[["1","UB_S"],["2","VLOG"]],"wert":"47k","x":16.33,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R2","pins":[["1","3V3"],["2","BOOT"]],"wert":"10k","x":-12.28,"y":0.58,"w":0.95,"h":2.45},{"ref":"R20","pins":[["1","UB_S"],["2","GND"]],"wert":"10k","x":12.92,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R21","pins":[["1","IO2"],["2","3V3"]],"wert":"10k","x":11.22,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R22","pins":[["1","LED_IO"],["2","LED_A"]],"wert":"1k","x":11.22,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R23","pins":[["1","HUPE_IO"],["2","HG"]],"wert":"100R","x":7.47,"y":4.62,"w":2.45,"h":0.95},{"ref":"R24","pins":[["1","HG"],["2","GND"]],"wert":"100k","x":10.33,"y":11.17,"w":0.95,"h":2.45},{"ref":"R25","pins":[["1","PIEP_IO"],["2","PG"]],"wert":"100R","x":-14.83,"y":4.12,"w":2.45,"h":0.95},{"ref":"R26","pins":[["1","PG"],["2","GND"]],"wert":"100k","x":-11.47,"y":3.78,"w":0.95,"h":2.45},{"ref":"R3","pins":[["1","3V3"],["2","SDA"]],"wert":"4k7","x":-8.47,"y":-0.62,"w":0.95,"h":2.45},{"ref":"R4","pins":[["1","3V3"],["2","SCL"]],"wert":"4k7","x":2.53,"y":-0.62,"w":0.95,"h":2.45},{"ref":"R5","pins":[["1","L_IO"],["2","INL"]],"wert":"4k7","x":-9.47,"y":3.97,"w":0.95,"h":2.45},{"ref":"R6","pins":[["1","GND"],["2","GNDL"]],"wert":"150R","x":-7.67,"y":3.97,"w":0.95,"h":2.45},{"ref":"R7","pins":[["1","3V3"],["2","DENL"]],"wert":"4k7","x":-5.88,"y":3.97,"w":0.95,"h":2.45},{"ref":"R8","pins":[["1","IS"],["2","GND"]],"wert":"560R","x":-4.08,"y":3.97,"w":0.95,"h":2.45},{"ref":"R9","pins":[["1","IS"],["2","IS_S"]],"wert":"4k7","x":-2.28,"y":3.97,"w":0.95,"h":2.45},{"ref":"SW1","pins":[["1","EN"],["2","GND"]],"wert":"TASTER","x":-19.2,"y":-6.0,"w":5.2,"h":2.8},{"ref":"SW2","pins":[["1","BOOT"],["2","GND"]],"wert":"TASTER","x":-19.2,"y":-1.6,"w":5.2,"h":2.8},{"ref":"U1","pins":[["1","3V3"],["2","EN"],["3","IS_S"],["4","L_IO"],["5","R_IO"],["6","HUPE_IO"],["7","SDA"],["8","BOOT"],["9","GND"],["10","SCL"],["11","PIEP_IO"],["12","LED_IO"],["13","USB_DM"],["14","USB_DP"],["15","UB_S"],["16","IO2"],["17","RIN_S"],["18","LIN_S"],["19","GND"]],"wert":"ESP32-C3-WROOM-02-N4","x":-9.0,"y":-23.95,"w":18.0,"h":19.5},{"ref":"U2","pins":[["1","GND"],["2","GND"],["3","GND"],["5","3V3"],["6","GND"],["7","GND"],["8","3V3"],["12","3V3"],["13","SCL"],["14","SDA"]],"wert":"LSM6DS3TR-C","x":-3.97,"y":-0.62,"w":2.95,"h":2.45},{"ref":"U3","pins":[["1","CB"],["2","GND"],["3","3V3"],["4","VLOG"],["5","VLOG"],["6","SW"]],"wert":"TPS560430X3F","x":-18.2,"y":-15.8,"w":3.6,"h":2.5},{"ref":"U4","pins":[["1","GNDL"],["2","INL"],["3","DENL"],["4","IS"],["6","LOUT"],["7","LOUT"],["8","LOUT"],["9","VBAT"]],"wert":"BTS5045-1EJA","x":-8.73,"y":7.1,"w":4.46,"h":7.0},{"ref":"U5","pins":[["1","GNDR"],["2","INR"],["3","DENR"],["4","IS"],["6","ROUT"],["7","ROUT"],["8","ROUT"],["9","VBAT"]],"wert":"BTS5045-1EJA","x":0.67,"y":7.1,"w":4.46,"h":7.0}],"klemmen":[{"nr":1,"x":-14.0,"y":18.2},{"nr":2,"x":-10.5,"y":18.2},{"nr":3,"x":-7.0,"y":18.2},{"nr":4,"x":-3.5,"y":18.2},{"nr":5,"x":0.0,"y":18.2},{"nr":6,"x":3.5,"y":18.2},{"nr":7,"x":7.0,"y":18.2},{"nr":8,"x":10.5,"y":18.2},{"nr":9,"x":14.0,"y":18.2}],"bahnen":{"F":[[-16.0,-8.5,-16.0,-6.0,0.25],[-11.9,-8.25,-10.93,-7.28,0.25],[-5.4,6.03,-4.6,5.23,0.25],[-11.8,2.62,-12.6,3.42,0.25],[0.6,1.38,0.6,2.5,0.25],[-8.75,-16.9,-10.15,-16.9,0.25],[-11.8,-4.58,-11.37,-3.54,0.25],[-2.0,-0.31,-2.0,-1.28,0.25],[11.7,-13.53,10.66,-13.96,0.25],[3.0,1.42,3.0,2.55,0.25],[-3.0,2.1,-3.6,2.75,0.2],[-8.0,1.42,-8.0,2.55,0.25],[-17.54,-13.6,-18.47,-12.67,0.25],[-11.22,-12.1,-10.1,-12.1,0.25],[-3.0,1.51,-3.0,2.1,0.2],[-5.6,1.38,-5.6,2.5,0.25],[5.6,6.03,6.64,5.59,0.25],[-1.34,1.35,-0.9,1.35,0.2],[-0.9,1.35,-0.55,1.8,0.2],[-8.75,-15.4,-7.75,-15.4,0.2],[-14.53,-5.67,-13.44,-5.67,0.2],[-18.67,-5.67,-17.9,-5.67,0.2],[-10.99,-4.94,-10.99,-4.12,0.2],[-12.35,-5.67,-12.04,-5.98,0.2],[-12.04,-5.98,-11.74,-5.68,0.2],[-10.18,-11.09,-10.18,-7.24,0.2],[-17.32,-5.1,-14.98,-5.1,0.2],[-7.75,-11.85,-7.94,-11.65,0.2],[-10.78,-3.91,-10.78,-2.04,0.2],[-9.62,-11.65,-10.18,-11.09,0.2],[-10.18,-7.24,-11.74,-5.68,0.2],[-12.04,-5.98,-11.8,-6.22,0.2],[-7.75,-15.4,-7.75,-11.85,0.2],[-10.99,-4.12,-10.78,-3.91,0.2],[-17.9,-5.67,-17.32,-5.1,0.2],[-10.78,-2.04,-11.8,-1.03,0.2],[-13.44,-5.67,-12.35,-5.67,0.2],[-7.94,-11.65,-9.62,-11.65,0.2],[-14.41,-5.67,-13.44,-5.67,0.2],[-14.98,-5.1,-14.41,-5.67,0.2],[-11.74,-5.68,-10.99,-4.94,0.2],[-1.8,4.38,-0.2,5.97,0.2],[-9.75,-13.9,-9.75,-15.96,0.2],[-1.67,3.38,-1.8,3.5,0.2],[2.71,-5.5,2.71,-1.11,0.2],[-7.94,-16.15,2.71,-5.5,0.2],[-9.56,-16.15,-7.94,-16.15,0.2],[-8.75,-13.9,-9.75,-13.9,0.2],[-9.75,-15.96,-9.56,-16.15,0.2],[-1.8,3.5,-1.8,4.38,0.2],[-0.2,5.97,0.0,5.97,0.2],[-9.55,-12.4,-10.1,-12.95,0.2],[-9.0,6.5,-9.0,6.03,0.2],[-8.75,-12.4,-9.55,-12.4,0.2],[-9.81,7.32,-9.0,6.5,0.2],[1.38,2.64,1.38,0.99,0.2],[-7.66,-8.65,-9.63,-8.65,0.2],[1.38,0.99,0.91,0.53,0.2],[-0.76,-0.36,-0.76,-1.75,0.2],[1.22,2.79,1.38,2.64,0.2],[2.0,6.03,1.22,5.24,0.2],[-0.76,-1.75,-7.66,-8.65,0.2],[0.91,0.53,0.13,0.53,0.2],[-9.63,-8.65,-9.75,-8.78,0.2],[0.13,0.53,-0.76,-0.36,0.2],[-9.75,-10.9,-8.75,-10.9,0.2],[-9.75,-8.78,-9.75,-10.9,0.2],[1.22,5.24,1.22,2.79,0.2],[-6.7,-9.4,2.02,-0.69,0.2],[3.38,0.6,7.88,5.1,0.2],[-8.75,-9.4,-6.7,-9.4,0.2],[2.02,-0.69,2.02,-0.04,0.2],[2.66,0.6,3.38,0.6,0.2],[2.02,-0.04,2.66,0.6,0.2],[-6.35,-6.71,-7.54,-7.9,0.2],[-6.35,-1.88,-6.35,-6.71,0.2],[-6.35,-1.88,-8.0,-0.22,0.2],[-4.57,-1.88,-6.35,-1.88,0.2],[-3.0,-0.31,-4.57,-1.88,0.2],[-7.54,-7.9,-8.75,-7.9,0.2],[-11.8,0.48,-11.8,0.97,0.2],[-7.75,-3.57,-11.8,0.48,0.2],[-7.75,-5.91,-7.75,-3.57,0.2],[-18.67,-1.28,-14.53,-1.28,0.2],[-7.75,-6.4,-7.75,-5.91,0.2],[-13.75,-0.97,-11.8,0.97,0.2],[-14.53,-1.28,-13.75,-1.28,0.2],[-7.75,-6.4,-7.75,-6.4,0.2],[-7.75,-5.91,-7.75,-5.91,0.2],[-7.75,-6.4,-7.75,-6.4,0.2],[-8.75,-6.4,-7.75,-6.4,0.2],[-13.75,-1.28,-13.75,-0.97,0.2],[15.1,-13.47,15.9,-14.27,0.25],[-3.66,-0.15,-3.66,0.85,0.2],[-12.49,13.75,-12.9,13.34,0.4],[13.4,-16.67,12.36,-17.11,0.25],[-2.5,1.51,-2.5,2.47,0.25],[-12.78,-12.1,-13.81,-12.53,0.25],[-8.75,-4.9,-10.35,-4.9,0.4],[-3.66,0.1,-3.66,-0.15,0.4],[-7.2,6.03,-6.4,5.23,0.25],[-2.18,1.07,-2.18,1.33,0.4],[-13.18,12.75,-13.45,14.75,0.8],[-3.66,0.35,-4.55,0.35,0.2],[-12.9,13.34,-12.9,12.75,0.4],[-12.3,-16.67,-13.73,-17.27,0.25],[16.8,-16.72,16.8,-17.85,0.25],[17.6,8.42,15.4,8.7,0.8],[-11.9,-10.15,-12.43,-11.42,0.25],[-3.6,4.38,-4.4,3.58,0.25],[-2.15,1.36,-2.0,1.51,0.35],[-2.18,1.33,-2.18,1.33,0.4],[12.25,4.05,10.98,4.58,0.25],[13.4,-13.53,14.44,-13.96,0.25],[0.0,4.42,0.0,3.3,0.25],[-2.18,1.33,-2.15,1.36,0.4],[18.5,-7.12,18.5,-8.25,0.25],[-2.0,1.51,-2.37,0.62,0.25],[-18.44,5.15,-18.44,6.54,0.25],[-2.18,1.33,-2.15,1.36,0.4],[12.25,-2.45,10.98,-2.98,0.25],[17.6,7.88,15.4,7.6,0.8],[3.8,6.03,4.6,5.23,0.25],[13.4,-5.51,12.6,-4.72,0.25],[16.0,-7.12,16.0,-8.25,0.25],[10.8,11.57,10.8,10.45,0.25],[-3.66,0.1,-3.66,0.1,0.4],[-12.62,12.75,-12.35,14.75,0.8],[-17.54,-14.55,-18.85,-14.55,0.25],[-5.6,-0.17,-5.6,-1.3,0.25],[16.5,8.56,17.19,8.56,0.4],[-2.15,1.36,-2.0,1.51,0.35],[17.19,8.56,17.6,8.15,0.4],[11.7,-16.72,10.66,-17.16,0.25],[-11.0,4.17,-10.57,3.14,0.25],[11.65,7.86,11.65,6.36,0.5],[8.05,7.86,8.05,6.36,0.5],[-11.8,-2.58,-12.23,-3.61,0.25],[-14.53,0.88,-13.44,1.32,0.25],[0.6,-0.17,0.6,-1.3,0.25],[-18.68,0.88,-18.68,2.05,0.25],[-14.53,-3.53,-13.44,-3.08,0.25],[18.5,-13.47,17.7,-14.27,0.25],[-18.68,-3.53,-18.68,-2.35,0.25],[-2.12,-2.33,-2.56,-1.88,0.2],[-2.56,-0.37,-2.5,-0.31,0.2],[7.75,-4.63,6.38,-3.27,0.2],[3.34,-0.22,3.0,-0.22,0.2],[6.38,-2.68,6.38,-2.68,0.2],[8.75,-4.9,7.75,-4.9,0.2],[6.38,-2.49,6.38,-2.48,0.2],[6.38,-2.68,6.38,-2.49,0.2],[7.75,-4.9,7.75,-4.63,0.2],[-2.56,-1.88,-2.56,-0.37,0.2],[6.38,-3.27,3.34,-0.22,0.2],[6.38,-3.27,6.38,-2.68,0.2],[7.75,-6.4,7.75,-5.87,0.2],[7.75,-5.87,4.22,-2.34,0.2],[-12.8,5.98,-13.05,5.98,0.2],[-13.05,5.98,-14.42,4.6,0.2],[8.75,-6.4,7.75,-6.4,0.2],[6.98,-0.85,7.33,-0.5,0.2],[9.75,-7.9,9.75,-4.35,0.2],[8.0,-4.19,6.98,-3.16,0.2],[10.2,-2.99,11.7,-4.49,0.2],[9.59,-4.19,8.0,-4.19,0.2],[9.75,-4.35,9.59,-4.19,0.2],[8.75,-7.9,9.75,-7.9,0.2],[6.98,-3.16,6.98,-0.85,0.2],[7.33,-0.5,9.08,-0.5,0.2],[10.2,-1.61,10.2,-2.99,0.2],[9.08,-0.5,10.2,-1.61,0.2],[11.7,-4.49,11.7,-5.47,0.2],[12.25,0.55,11.56,0.55,0.2],[11.26,1.32,11.49,1.55,0.2],[14.55,0.03,13.03,1.55,0.2],[12.3,-9.4,14.55,-7.16,0.2],[8.75,-9.4,12.3,-9.4,0.2],[13.03,1.55,12.25,1.55,0.2],[14.55,-7.16,14.55,0.03,0.2],[11.49,1.55,12.25,1.55,0.2],[11.56,0.55,11.26,0.85,0.2],[11.26,0.85,11.26,1.32,0.2],[12.96,0.05,12.25,0.05,0.2],[9.75,-10.9,8.75,-10.9,0.2],[10.02,-10.64,9.75,-10.9,0.2],[13.36,0.21,13.24,0.33,0.2],[13.24,0.33,12.96,0.05,0.2],[15.27,-6.93,11.56,-10.64,0.2],[12.98,1.05,13.24,0.8,0.2],[12.25,1.05,12.98,1.05,0.2],[13.24,0.8,13.24,0.33,0.2],[11.56,-10.64,10.02,-10.64,0.2],[15.27,-0.97,15.27,-6.93,0.2],[13.5,0.21,13.36,0.21,0.2],[6.11,0.86,6.58,1.33,0.2],[6.11,-1.42,6.11,0.86,0.2],[6.61,-5.63,6.61,-11.27,0.2],[19.24,-1.84,16.64,0.77,0.2],[16.8,-11.88,19.24,-9.43,0.2],[8.75,-12.4,7.75,-12.4,0.2],[9.9,-12.4,11.09,-11.21,0.2],[15.05,-11.88,15.1,-11.92,0.2],[11.09,-11.21,12.73,-11.21,0.2],[13.4,-11.88,15.05,-11.88,0.2],[12.73,-11.21,13.4,-11.88,0.2],[8.75,-12.4,9.9,-12.4,0.2],[19.24,-9.43,19.24,-1.84,0.2],[6.61,-11.27,7.75,-12.4,0.2],[9.75,-13.82,11.7,-11.88,0.2],[8.75,-13.9,9.75,-13.9,0.2],[9.75,-13.9,9.75,-13.82,0.2],[10.54,-14.78,9.92,-15.4,0.2],[19.23,-14.35,19.23,-12.65,0.2],[9.92,-15.4,8.75,-15.4,0.2],[18.5,-15.08,16.8,-15.08,0.2],[16.8,-15.08,16.02,-15.86,0.2],[19.23,-12.65,18.5,-11.92,0.2],[16.02,-15.86,15.99,-15.86,0.2],[18.5,-15.08,19.23,-14.35,0.2],[7.55,-17.1,6.77,-17.1,0.2],[13.4,-15.12,13.35,-15.08,0.2],[13.4,-15.12,13.45,-15.08,0.2],[11.7,-15.08,11.22,-15.56,0.2],[11.22,-15.56,10.69,-15.56,0.2],[13.45,-15.08,15.1,-15.08,0.2],[7.75,-16.9,7.55,-17.1,0.2],[8.75,-16.9,7.75,-16.9,0.2],[13.35,-15.08,11.7,-15.08,0.2],[-17.54,-15.5,-17.17,-15.86,0.2],[-17.17,-15.86,-17.17,-17.1,0.2],[-14.73,-13.72,-12.3,-13.72,0.4],[15.17,-8.16,15.17,-9.32,0.4],[10.63,-7.52,11.36,-8.24,0.4],[-16.01,8.6,-15.86,8.45,0.4],[8.2,-2.0,10.63,-4.43,0.4],[15.17,-9.32,15.94,-10.09,0.4],[-15.86,8.45,-15.86,6.86,0.4],[-15.26,-13.72,-14.73,-13.72,0.4],[-11.95,-14.08,-12.3,-13.72,0.4],[10.63,-4.43,10.63,-7.52,0.4],[-15.26,-13.6,-15.26,-14.55,0.4],[-10.45,-14.08,-11.95,-14.08,0.4],[-14.73,-13.72,-15.14,-13.72,0.4],[-17.9,8.6,-16.01,8.6,0.4],[-12.9,8.45,-15.86,8.45,0.4],[15.94,-10.09,15.94,-12.66,0.4],[15.94,-12.66,16.8,-13.53,0.4],[-15.14,-13.72,-15.26,-13.6,0.4],[-15.49,-15.73,-15.26,-15.5,0.4],[-16.34,-14.88,-16.34,-11.84,0.4],[-15.62,-15.86,-15.49,-15.73,0.4],[-16.34,-11.84,-16.0,-11.5,0.4],[-15.49,-15.73,-16.34,-14.88,0.4],[-15.62,-17.1,-15.62,-15.86,0.4],[-7.01,3.27,-7.2,3.47,0.4],[-7.2,3.47,-7.2,4.38,0.4],[-4.59,7.75,-4.04,7.75,0.4],[-4.04,7.75,-3.26,6.97,0.4],[-5.86,7.75,-5.86,8.66,0.2],[-9.98,6.42,-9.98,5.36,0.2],[-5.86,8.66,-5.05,8.66,0.2],[-9.98,5.36,-9.0,4.38,0.2],[-5.05,8.66,-4.44,9.27,0.2],[-7.53,0.76,-7.26,1.04,0.2],[-7.6,6.85,-7.97,6.48,0.2],[-7.26,1.71,-5.4,3.57,0.2],[-8.78,1.08,-8.46,0.76,0.2],[-7.14,6.85,-7.6,6.85,0.2],[-7.26,1.04,-7.26,1.71,0.2],[-8.46,0.76,-7.53,0.76,0.2],[-7.97,3.36,-8.78,2.55,0.2],[-5.4,3.57,-5.4,4.38,0.2],[-8.78,2.55,-8.78,1.08,0.2],[-7.97,6.48,-7.97,3.36,0.2],[-7.14,7.75,-7.14,6.85,0.2],[-6.5,6.99,-6.27,6.76,0.2],[-4.34,6.76,-3.6,6.03,0.2],[-1.8,6.03,-3.6,6.03,0.2],[1.0,7.75,1.0,6.85,0.2],[-6.68,8.66,-6.5,8.48,0.2],[-8.41,8.66,-6.68,8.66,0.2],[-6.5,8.48,-6.5,6.99,0.2],[-6.27,6.76,-4.34,6.76,0.2],[-0.98,6.85,-1.8,6.03,0.2],[-8.41,7.75,-8.41,8.66,0.2],[1.0,6.85,-0.98,6.85,0.2],[-6.21,14.5,-5.86,14.85,1.0],[-5.86,14.23,-6.21,14.23,1.0],[-6.21,14.23,-6.56,14.23,1.0],[-6.21,14.23,-6.21,14.5,1.0],[-7.14,13.44,-7.14,15.19,0.6],[-6.56,14.23,-6.75,14.42,1.0],[-6.75,14.42,-6.75,14.85,1.0],[-6.75,14.85,-6.75,15.19,1.0],[-5.86,13.44,-5.86,15.19,0.6],[0.0,15.19,0.0,18.2,1.4],[-4.59,13.44,-4.59,15.19,0.6],[-6.75,14.85,-7.14,14.85,1.0],[-7.14,15.19,0.0,15.19,1.0],[-17.49,13.6,-17.9,13.19,1.0],[-5.75,11.26,-5.75,11.26,1.0],[-7.25,9.94,-7.25,9.94,1.0],[3.65,9.94,3.65,9.94,1.0],[-5.75,9.7,-5.75,9.94,1.0],[2.15,11.26,2.15,11.26,1.0],[2.15,9.94,2.15,9.94,1.0],[-5.75,11.5,-5.75,11.26,1.0],[2.15,11.5,2.15,11.26,1.0],[-7.25,9.7,-7.25,9.94,1.0],[-5.75,9.94,-5.75,9.94,1.0],[-17.9,13.19,-17.9,12.6,1.0],[-18.18,12.6,-18.45,14.6,0.8],[2.15,9.7,2.15,9.94,1.0],[3.65,11.5,3.65,11.26,1.0],[-7.25,11.5,-7.25,11.26,1.0],[-17.62,12.6,-17.35,14.6,0.8],[3.65,9.7,3.65,9.94,1.0],[-7.25,11.26,-7.25,11.26,1.0],[3.65,11.26,3.65,11.26,1.0],[4.81,7.75,5.26,7.75,0.4],[4.77,3.41,4.9,3.41,0.4],[5.26,7.75,6.02,6.99,0.4],[3.8,4.38,4.77,3.41,0.4],[3.06,6.49,3.06,5.43,0.2],[3.53,7.75,3.53,6.85,0.2],[3.53,6.85,3.42,6.85,0.2],[3.42,6.85,3.06,6.49,0.2],[3.06,5.43,2.0,4.38,0.2],[6.22,4.38,5.6,4.38,0.2],[2.27,7.75,2.27,8.66,0.2],[2.27,8.66,5.23,8.66,0.2],[7.22,5.38,6.22,4.38,0.2],[5.23,8.66,7.22,6.67,0.2],[7.22,6.67,7.22,5.38,0.2],[3.5,15.19,3.5,18.2,1.4],[4.81,13.44,4.81,15.19,0.6],[2.27,13.44,2.27,15.19,0.6],[2.27,15.19,4.81,15.19,1.0],[3.53,13.44,3.53,15.19,0.6],[-14.12,3.25,-12.78,4.6,0.2],[-11.0,5.83,-11.55,5.83,0.2],[-11.55,5.83,-12.78,4.6,0.2],[-18.44,3.25,-14.12,3.25,0.2],[-5.25,18.67,-4.07,19.85,0.4],[-16.56,4.2,-13.99,6.78,0.4],[-7.34,16.4,-6.6,16.4,0.4],[-13.99,6.78,-11.8,6.78,0.4],[-11.8,6.78,-9.16,9.42,0.4],[-5.25,17.75,-5.25,18.67,0.4],[-6.6,16.4,-5.25,17.75,0.4],[-4.07,19.85,12.35,19.85,0.4],[-9.16,14.58,-7.34,16.4,0.4],[-9.16,9.42,-9.16,14.58,0.4],[12.35,19.85,14.0,18.2,0.4],[9.53,5.1,9.53,7.44,0.2],[9.95,7.86,9.95,7.86,0.2],[13.55,7.33,11.93,5.71,0.2],[11.36,5.71,9.95,7.11,0.2],[11.93,5.71,11.36,5.71,0.2],[13.55,7.86,13.55,7.86,0.2],[9.95,12.38,10.8,13.22,0.2],[13.55,7.86,13.55,7.33,0.2],[9.53,7.44,9.95,7.86,0.2],[9.95,7.86,9.95,12.38,0.2],[9.95,7.11,9.95,7.86,0.2],[12.6,9.74,12.6,9.74,1.0],[9.0,9.74,9.0,15.2,1.0],[17.6,15.2,17.6,12.45,1.0],[7.0,15.2,7.0,18.2,1.4],[9.0,9.74,9.0,9.74,1.0],[12.6,9.74,12.6,15.2,1.0],[7.0,15.2,17.6,15.2,1.0],[12.25,3.25,9.45,3.25,0.4],[9.45,3.25,8.2,2.0,0.4],[12.25,-1.65,11.57,-1.65,0.4],[11.57,-1.65,8.2,1.72,0.4],[8.2,1.72,8.2,2.0,0.4],[13.03,2.05,16.0,-0.92,0.2],[16.0,-0.92,16.0,-5.47,0.2],[12.25,2.05,13.03,2.05,0.2],[12.25,-0.95,11.55,-0.95,0.2],[18.5,-1.95,18.5,-5.47,0.2],[10.92,-0.32,10.92,0.11,0.2],[11.55,-0.95,10.92,-0.32,0.2],[18.39,-1.84,18.5,-1.95,0.2],[3.67,-1.37,3.68,-1.35,0.2],[14.29,-15.91,11.12,-15.91,0.2],[3.67,-11.96,3.67,-1.37,0.2],[11.12,-15.91,10.88,-16.15,0.2],[7.85,-16.15,3.67,-11.96,0.2],[15.1,-16.72,14.29,-15.91,0.2],[10.88,-16.15,7.85,-16.15,0.2],[17.69,-15.86,18.5,-16.66,0.2],[18.5,-16.66,18.5,-16.72,0.2],[11.74,-7.09,11.7,-7.12,0.2],[13.4,-7.09,11.74,-7.09,0.2]],"B":[[2.71,-1.11,2.71,-0.62,0.2],[2.71,-0.62,-1.28,3.38,0.2],[-1.28,3.38,-1.67,3.38,0.2],[-16.08,7.49,-16.52,7.06,0.2],[-9.81,7.32,-9.99,7.49,0.2],[-16.52,7.06,-16.52,-3.19,0.2],[-11.87,-7.83,-11.87,-11.17,0.2],[-16.52,-3.19,-11.87,-7.83,0.2],[-11.87,-11.17,-10.1,-12.95,0.2],[-9.99,7.49,-16.08,7.49,0.2],[6.38,-2.48,5.93,-2.94,0.2],[5.93,-2.94,-1.5,-2.94,0.2],[-1.5,-2.94,-2.12,-2.33,0.2],[-0.36,1.18,-5.81,1.18,0.2],[3.16,-2.34,-0.36,1.18,0.2],[4.22,-2.34,3.16,-2.34,0.2],[-5.81,1.18,-10.6,5.98,0.2],[-10.6,5.98,-12.8,5.98,0.2],[15.27,-0.97,14.68,-0.97,0.2],[14.68,-0.97,13.5,0.21,0.2],[6.61,-5.63,6.93,-5.31,0.2],[7.14,0.77,6.58,1.33,0.2],[6.93,-2.24,6.11,-1.42,0.2],[6.93,-5.31,6.93,-2.24,0.2],[16.64,0.77,7.14,0.77,0.2],[14.92,-14.78,10.54,-14.78,0.2],[15.99,-15.86,14.92,-14.78,0.2],[10.69,-15.56,9.15,-17.1,0.2],[9.15,-17.1,6.77,-17.1,0.2],[-15.86,6.86,-15.86,5.77,0.4],[11.36,-8.24,15.1,-8.24,0.4],[-9.97,-13.6,-10.45,-14.08,0.4],[-3.16,-6.93,-1.86,-8.24,0.4],[-1.86,-8.24,11.36,-8.24,0.4],[15.1,-8.24,15.17,-8.16,0.4],[-3.16,-6.93,-9.83,-13.6,0.4],[-15.86,5.77,-3.16,-6.93,0.4],[-9.83,-13.6,-9.97,-13.6,0.4],[-3.26,5.65,-5.63,3.27,0.4],[-3.26,6.97,-3.26,5.65,0.4],[-5.63,3.27,-7.01,3.27,0.4],[-7.29,6.42,-9.98,6.42,0.2],[-4.44,9.27,-7.29,6.42,0.2],[4.9,3.41,3.94,4.36,0.4],[5.36,6.99,6.02,6.99,0.4],[3.94,5.58,5.36,6.99,0.4],[3.94,4.36,3.94,5.58,0.4],[14.66,-1.84,18.39,-1.84,0.2],[10.92,0.11,12.71,0.11,0.2],[12.71,0.11,14.66,-1.84,0.2],[-4.03,10.37,-4.03,15.22,0.2],[3.68,-1.35,3.68,2.66,0.2],[-4.03,15.22,-7.0,18.2,0.2],[3.68,2.66,-4.03,10.37,0.2],[16.68,-14.84,17.69,-15.86,0.2],[16.68,-8.11,16.68,-14.84,0.2],[-3.5,18.2,-3.5,10.6,0.2],[14.47,-7.37,15.94,-7.37,0.2],[-3.5,10.6,14.47,-7.37,0.2],[15.94,-7.37,16.68,-8.11,0.2]]},"vias":[[-2.0,-1.28],[-8.0,2.55],[3.0,2.55],[-16.0,-6.0],[-10.93,-7.28],[-18.47,-12.67],[-11.37,-3.54],[0.6,2.5],[-10.1,-12.1],[-5.6,2.5],[-0.55,1.8],[-12.6,3.42],[6.64,5.59],[-4.6,5.23],[-3.6,2.75],[10.66,-13.96],[-10.15,-16.9],[2.71,-1.11],[-1.67,3.38],[-9.81,7.32],[-10.1,-12.95],[-13.73,-17.27],[14.5,13.5],[2.06,-10.7],[-6.5,-13.5],[10.98,-2.98],[15.9,-14.27],[-13.81,-12.53],[-3.5,-16.5],[-12.43,-11.42],[-0.14,-10.7],[2.5,-13.5],[18.5,-8.25],[-6.5,-16.5],[-15.5,10.5],[-18.44,6.54],[-13.44,1.32],[-5.6,-1.3],[-0.5,13.5],[0.0,3.3],[-4.55,0.35],[-6.4,5.23],[-12.35,14.75],[11.65,6.36],[-13.44,-3.08],[17.5,16.5],[-18.68,2.05],[0.96,-11.8],[15.4,8.7],[0.6,-1.3],[4.6,5.23],[-0.5,10.5],[-10.57,3.14],[-2.5,2.47],[-18.68,-2.35],[15.4,7.6],[12.6,-4.72],[14.5,10.5],[2.06,-9.6],[-0.14,-11.8],[17.7,-14.27],[10.8,10.45],[2.06,-11.8],[16.0,-8.25],[-13.45,14.75],[5.5,10.5],[-3.5,-13.5],[14.44,-13.96],[2.5,-16.5],[-0.5,-13.5],[-18.5,16.5],[10.98,4.58],[5.5,-10.5],[14.5,-10.5],[0.96,-9.6],[-0.5,-4.5],[-18.85,-14.55],[17.5,1.5],[10.66,-17.16],[-0.14,-9.6],[-12.23,-3.61],[-15.5,13.5],[-3.5,-10.5],[-2.37,0.62],[16.8,-17.85],[-4.4,3.58],[0.96,-10.7],[12.36,-17.11],[-10.35,-4.9],[8.05,6.36],[-0.5,-16.5],[5.5,-16.5],[6.38,-2.48],[-2.12,-2.33],[4.22,-2.34],[-12.8,5.98],[15.27,-0.97],[13.5,0.21],[6.11,-1.42],[16.64,0.77],[6.58,1.33],[6.61,-5.63],[15.99,-15.86],[10.54,-14.78],[10.69,-15.56],[6.77,-17.1],[15.17,-8.16],[-10.45,-14.08],[11.36,-8.24],[-15.86,6.86],[-7.01,3.27],[-3.26,6.97],[-9.98,6.42],[-4.44,9.27],[-5.75,11.5],[2.15,11.5],[-7.25,11.5],[-18.45,14.6],[3.65,10.6],[2.15,10.6],[3.65,9.7],[-7.25,9.7],[3.65,11.5],[-7.25,10.6],[-5.75,9.7],[-5.75,10.6],[2.15,9.7],[-17.35,14.6],[4.9,3.41],[6.02,6.99],[18.39,-1.84],[10.92,0.11],[3.68,-1.35],[17.69,-15.86]],"verdrahtet":true};
@@ -1235,18 +1422,21 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     b.onclick = () => startSz(k); szEl.appendChild(b);
   });
   function markSz() { szEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === szen)); }
+  let ampel = null;
   function startSz(k) {
     const s = MAXI_SZENARIEN[k]; szen = k; szI = 0; szT = 0; markSz(); $('sztext').textContent = s.text;
     setSch(0); L.schritt(0.02, W.sensor()); L.z.aktiv = 0; L.z.grund = ''; L.z.gesperrt = 0;
-    W.v = s.start.v / 3.6; W.vSoll = s.start.v; W.lean = 0; W.leanSoll = 0; inL.value = 0;
+    W.v = s.start.v / 3.6; W.vSoll = s.start.v; W.lean = 0; W.leanSoll = 0; inL.value = 0; W.quer = 0; W.querSoll = 0;
+    ampel = k === 'ampel' ? {weg: W.weg + 7, phase: 0} : null;
     log('Szenario: ' + s.name);
   }
   function stopSz() { W.bremse = 3.5; if (szen) { szen = null; markSz(); } }
   function szSchritt(dt) {
     if (!szen) return; szT += dt; const ab = MAXI_SZENARIEN[szen].ablauf;
+    if (ampel) ampel.phase = szT < 7.6 ? 0 : szT < 9 ? 1 : 2;
     while (szI < ab.length && ab[szI][0] <= szT) {
       const a = ab[szI++][1];
-      if ('schalter' in a) setSch(a.schalter); if ('v' in a) W.vSoll = a.v; if ('bremse' in a) W.bremse = a.bremse; if ('lean' in a) W.leanSoll = a.lean;
+      if ('schalter' in a) setSch(a.schalter); if ('v' in a) W.vSoll = a.v; if ('bremse' in a) W.bremse = a.bremse; if ('lean' in a) W.leanSoll = a.lean; if ('quer' in a) W.querSoll = a.quer;
       if (a.ende) { W.bremse = 3.5; stopSz(); setSch(0); return; }
     }
   }
@@ -1259,8 +1449,8 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   };
 
   // ---- Ton (Piepser und Hupe)
-  let ac = null, gP = null, gH = null;
-  $('ton').onclick = () => {
+  let ac = null, gP = null, gH = null, tonAn = true;                         // ab Werk an; der Browser gibt Ton erst nach dem ersten Antippen frei
+  function tonStart() {
     try {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -1268,11 +1458,13 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
         gH = ac.createGain(); gH.gain.value = 0; gH.connect(ac.destination);
         [415, 520].forEach(f => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(gH); o.start(); });
       }
-      const an = ac.state !== 'running' || $('ton').getAttribute('aria-pressed') !== 'true';
-      an ? ac.resume() : ac.suspend();
-      $('ton').setAttribute('aria-pressed', an); $('ton-t').textContent = an ? 'Ton ist an' : 'Ton einschalten';
-    } catch (e) { $('ton-t').textContent = 'Ton nicht verfügbar'; }
-  };
+      if (ac.state !== 'running') ac.resume();
+    } catch (e) { tonAn = false; $('ton-t').textContent = 'Ton nicht verfügbar'; }
+  }
+  const tonZeig = () => { $('ton').setAttribute('aria-pressed', tonAn); $('ton-t').textContent = tonAn ? 'Ton ist an' : 'Ton ist aus'; };
+  $('ton').onclick = () => { tonAn = !tonAn; if (tonAn) tonStart(); else if (ac) ac.suspend(); tonZeig(); };
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, e => { if (tonAn && !(e.target.closest && e.target.closest('#ton'))) tonStart(); }));
+  tonZeig();
 
   // ---- Klemmenanzeige
   const KL = [['+12V', 'Zündung', 'pw'], ['GND', 'Masse', 'pw'], ['L IN', 'Schalter'], ['R IN', 'Schalter'], ['L OUT', 'Lampen'], ['R OUT', 'Lampen'], ['HUPE', 'Hupe'], ['PIEP+', 'Piepser'], ['PIEP−', 'Piepser']];
@@ -1295,7 +1487,8 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     g.fillStyle = sky; g.fillRect(0, 0, CW, HOR);
     g.fillStyle = '#10161c'; g.fillRect(0, HOR, CW, CH - HOR);
     const kr = Math.max(-1, Math.min(1, W.gz / 32));
-    const mx = d => CW / 2 - kr * d * d * 330, yy = d => CH - d * (CH - HOR), hw = d => 300 * (1 - d) + 10;
+    const spurOff = 150 * (1 - 2 * W.quer);                                        // rechts fahren: die Fahrbahnmitte liegt links vom Motorrad
+    const mx = d => CW / 2 - kr * d * d * 330 - spurOff * hw(d) / 310, yy = d => CH - d * (CH - HOR), hw = d => 300 * (1 - d) + 10;
     g.fillStyle = '#232a33'; g.beginPath();
     for (let d = 0; d <= 1.001; d += .05) g.lineTo(mx(d) - hw(d), yy(d));
     for (let d = 1; d >= -.001; d -= .05) g.lineTo(mx(d) + hw(d), yy(d));
@@ -1309,6 +1502,16 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
       if (d0 < 0) continue;
       const w0 = hw(d0) * .022, w1 = hw(d1) * .022;
       g.beginPath(); g.moveTo(mx(d0) - w0, yy(d0)); g.lineTo(mx(d0) + w0, yy(d0)); g.lineTo(mx(d1) + w1, yy(d1)); g.lineTo(mx(d1) - w1, yy(d1)); g.fill();
+    }
+    if (ampel && ampel.weg - W.weg > -1.5) {                                       // Ampel mit Haltelinie am rechten Fahrbahnrand
+      const zz = Math.max(0, ampel.weg - W.weg) / 12, d = 1 - 1 / (1 + zz * .28), sc = hw(d) / 310, x = mx(d) + hw(d) * 1.1, y = yy(d);
+      g.fillStyle = '#e8ecf0'; g.fillRect(mx(d) + hw(d) * .04, y - 5 * sc, hw(d) * .88, 9 * sc);
+      g.fillStyle = '#3b444f'; g.fillRect(x - 5 * sc, y - 300 * sc, 10 * sc, 300 * sc);
+      g.fillStyle = '#0c0f13'; rr(x - 25 * sc, y - 424 * sc, 50 * sc, 130 * sc, 9 * sc);
+      [['#ff3b30', ampel.phase < 2], ['#ffcc00', ampel.phase === 1], ['#34c759', ampel.phase === 2]].forEach((c, i) => {
+        g.save(); g.fillStyle = c[1] ? c[0] : '#2a2f36'; if (c[1]) { g.shadowColor = c[0]; g.shadowBlur = 26; }
+        g.beginPath(); g.arc(x, y - (398 - i * 39) * sc, 15 * sc, 0, 7); g.fill(); g.restore();
+      });
     }
     // Motorrad von hinten, kippt um den Aufstandspunkt
     g.save(); g.translate(CW / 2, CH - 26); g.rotate(-W.lean * Math.PI / 180);
@@ -1359,8 +1562,10 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
 
   // ---- Platine und Oszilloskop: Spannungen an Klemmen und Messpunkten
   let S;
-  const P = MaxiPlatine(MAXI_PLATINE, {onTeil: r => S.markiere(r), onGruppe: i => S.gruppe(i), onHover: (r, an) => S.hover(r, an), onZeig: r => S.zeig(r)});
-  S = MaxiSchaltplan(MAXI_PLATINE, {onTeil: r => P.waehleTeil(r, 1), onHover: (r, an) => P.hover(r, an), onZeig: () => P.zeig()});
+  const P = MaxiPlatine(MAXI_PLATINE, {onTeil: r => S.markiere(r), onGruppe: i => S.gruppe(i), onHover: (r, an) => S.hover(r, an), onZeig: r => S.zeig(r), onErkl: r => { S.markiere(r); E.zeige(r); }});
+  let E;
+  S = MaxiSchaltplan(MAXI_PLATINE, {onTeil: r => { P.waehleTeil(r, 1); E.zeige(r); }, onHover: (r, an) => P.hover(r, an), onZeig: () => P.zeig()});
+  E = MaxiErklaerung(MAXI_PLATINE, {block: r => S.block(r), onTeil: r => { P.waehleTeil(r, 1); S.markiere(r); }});
   function messwerte() {
     const z = L.z, ub = W.ub - .12 * (z.lampL + z.lampR) - (z.hupe ? .3 : 0), geber = (W.t * 1.4 % 1) < .5;
     const lin = W.schalter === 1 && geber ? ub - .2 : 0, rin = W.schalter === 2 && geber ? ub - .2 : 0;
@@ -1405,7 +1610,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     kl(0, 1); kl(1, 1); kl(2, W.schalter === 1 && blinkIn); kl(3, W.schalter === 2 && blinkIn);
     kl(4, z.lampL); kl(5, z.lampR); kl(6, z.hupe); kl(7, 1); kl(8, z.piep);
     if (ac && gP) { gP.gain.setTargetAtTime(z.piep ? .05 : 0, ac.currentTime, .004); gH.gain.setTargetAtTime(z.hupe ? .09 : 0, ac.currentTime, .01); }
-    P.zeichnen(z, messwerte(), W.schalter);
+    P.zeichnen(z, messwerte(), W.schalter); E.live(z, messwerte());
     requestAnimationFrame(bild);
   }
   requestAnimationFrame(bild);
