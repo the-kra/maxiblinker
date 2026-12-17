@@ -160,6 +160,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pcb .griff.rot{stroke:#d8433a}#pcb .griff.schwarz{stroke:#07090c}
 #pcb .nadel{stroke:#dfe5ea;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
 html{scroll-behavior:smooth}
+.runter{display:flex;gap:10px;align-items:center;border:1px solid rgba(255,171,26,.45);background:rgba(255,171,26,.08);color:var(--text);border-radius:12px;padding:10px 14px;text-decoration:none;font-size:14px}
+.runter:hover{background:rgba(255,171,26,.15)}
+.runter svg{width:20px;height:20px;flex:none;color:var(--amber);animation:hupf 1.6s ease-in-out infinite}
+.runter b{font:600 15px var(--disp);color:var(--amber)}
+@keyframes hupf{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.runter svg{animation:none}}
+#pcb .mass{stroke:#8d99a8;stroke-width:1.2;fill:none}
+#pcb .masstx{fill:#e9eef3;font-size:12px;font-weight:600;text-anchor:middle}
 .mess{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:14px;align-items:start}
 .oszi{background:#0a0d12;border:1px solid var(--line);border-radius:14px;padding:10px}
 .oszi canvas{display:block;width:100%;height:auto;border-radius:8px}
@@ -189,6 +197,7 @@ html{scroll-behavior:smooth}
     <a class="ton" href="gehaeuse.html" style="text-decoration:none;color:inherit;margin-left:0">Gehäuse in 3D</a>
     <button class="ton" id="ton" style="margin-left:0" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton einschalten</span></button>
   </header>
+  <a class="runter" href="#messen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg><span><b>Runterscrollen, um an der Hardware zu messen:</b> Platine mit Verkabelung, Multimeter und Oszilloskop.</span></a>
 
   <div class="grid">
     <div class="col">
@@ -205,7 +214,7 @@ html{scroll-behavior:smooth}
       </div>
       <div class="card" id="messen">
         <h2>Platine: Verkabelung und Messen</h2>
-        <div class="pcbw"><svg id="pcb" viewBox="0 0 720 772" role="img" aria-label="Platine von oben mit nummerierten Bauteilgruppen und den Leitungen zu Zündung, Masse, Blinkerschalter, Lampen, Hupe und Piepser"></svg></div>
+        <div class="pcbw"><svg id="pcb" viewBox="0 -16 720 788" role="img" aria-label="Platine von oben mit nummerierten Bauteilgruppen und den Leitungen zu Zündung, Masse, Blinkerschalter, Lampen, Hupe und Piepser"></svg></div>
         <p class="hin">Klemmenschraube oder goldenen Messpunkt antippen: Die gewählte Messstrippe springt dorthin, das Multimeter zeigt die Spannung zwischen Rot und Schwarz. Nummer oder Bauteil antippen: wofür es da ist.</p>
         <div class="mess">
           <div class="oszi">
@@ -737,6 +746,12 @@ function MaxiPlatine(PD, opt) {
   // ---- Platine
   const r = PD.rand;
   el('rect', {x: bx(r[0]), y: by(r[1]), width: (r[2] - r[0]) * PX, height: (r[3] - r[1]) * PX, rx: 14, class: 'brett'});
+  // Bemaßung in cm
+  const cm = v => dez(v / 10, 1) + ' cm', xl = bx(r[0]), xr = bx(r[2]), yo = by(r[1]), yu = by(r[3]), xm = (xl + xr) / 2, ym = (yo + yu) / 2;
+  el('path', {d: `M${xl} ${yo - 5}v-13M${xr} ${yo - 5}v-13M${xl} ${yo - 12}H${xm - 28}M${xm + 28} ${yo - 12}H${xr}M${xl + 6} ${yo - 15}l-6 3 6 3M${xr - 6} ${yo - 15}l6 3-6 3`, class: 'mass'});
+  el('text', {x: xm, y: yo - 8, class: 'masstx'}, cm(r[2] - r[0]));
+  el('path', {d: `M${xr + 2} ${yo}h8M${xr + 2} ${yu}h8M${xr + 6} ${yo}V${ym - 26}M${xr + 6} ${ym + 26}V${yu}M${xr + 3} ${yo + 6}l3-6 3 6M${xr + 3} ${yu - 6}l3 6 3-6`, class: 'mass'});
+  el('text', {x: xr + 6, y: ym + 4, class: 'masstx', transform: `rotate(-90 ${xr + 6} ${ym})`}, cm(r[3] - r[1]));
   if (PD.verdrahtet) {
     const gb = el('g', {class: 'bahnB'}), gf = el('g', {class: 'bahnF'});
     PD.bahnen.B.forEach(b => el('line', {x1: bx(b[0]), y1: by(b[1]), x2: bx(b[2]), y2: by(b[3]), 'stroke-width': Math.max(1.2, b[4] * PX)}, null, gb));
