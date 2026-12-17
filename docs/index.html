@@ -54,6 +54,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .balken .seg{margin-top:4px}.balken .seg button{padding:8px 4px}
 .balken input[type=range]{height:40px}
 @media (max-width:640px){.balken .fahrer{grid-template-columns:1fr 1fr}.balken .fahrer>div:first-child{grid-column:1/-1}.balken input[type=range]{height:30px}}
+@keyframes puls{50%{box-shadow:0 0 0 3px var(--amber)}}
+#sch.zurueck button[data-v="0"]{animation:puls 1s infinite;color:var(--amber)}
+@media (prefers-reduced-motion:reduce){#sch.zurueck button[data-v="0"]{animation:none;box-shadow:0 0 0 2px var(--amber)}}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel2);padding:4px;border-radius:12px;margin-top:6px}
 .seg button{border:0;background:none;border-radius:9px;padding:11px 4px;font:600 14px var(--disp);letter-spacing:.05em;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--amber);color:#1a1200}
@@ -286,7 +289,7 @@ html{scroll-behavior:smooth}
     <div class="col">
       <div class="card balken" role="group" aria-label="Selbst fahren">
         <div class="fahrer">
-          <div><label>Blinkerschalter <span class="hin" style="margin:0">springt nach dem Abschalten zurück</span></label>
+          <div><label>Blinkerschalter <span class="hin" style="margin:0">rastet ein wie am Motorrad</span></label>
             <div class="seg" id="sch"><button data-v="1" aria-pressed="false">◀ Links</button><button data-v="0" aria-pressed="true">Mitte</button><button data-v="2" aria-pressed="false">Rechts ▶</button></div></div>
           <div><label for="in-v">Tempo <output id="o-v">0 km/h</output></label><input type="range" id="in-v" min="0" max="120" step="5" value="0"></div>
           <div><label for="in-l" title="Loslassen richtet das Motorrad wieder auf">Schräglage <output id="o-l">0°</output></label><input type="range" id="in-l" min="-35" max="35" step="1" value="0"></div>
@@ -1610,7 +1613,6 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
 
   // ---- Hauptschleife
   let alt = {aktiv: 0, inKurve: 0, erinnern: 0, hupe: 0, fahrt: 0}, letzte = performance.now(), rest = 0;
-  let sperrT = 0;
   function melde() {
     const z = L.z;
     if (z.aktiv !== alt.aktiv) {
@@ -1621,8 +1623,6 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     if (z.erinnern && !alt.erinnern) log(z.nachKurve ? 'Kurve fertig, Blinker noch an: Piepser' : 'Blinkzeit ' + cfg.t_erin + ' s erreicht: Piepser', 1);
     if (z.hupe && !alt.hupe) log('Hupe', 1);
     if (z.fahrt !== alt.fahrt && z.aktiv && cfg.nur_fahrt) log(z.fahrt ? 'Fahrt erkannt: Blinkzeit läuft' : 'Stillstand erkannt: Blinkzeit angehalten');
-    // Selbst fahren: Hat die Box abgeschaltet, springt der Schalter nach 1,5 s von selbst auf Mitte. Sonst bliebe sie gesperrt.
-    if (!szen && z.gesperrt && W.schalter && z.aktiv !== 3) { sperrT += .02; if (sperrT >= 1.5) { setSch(0); log('Schalter zurück auf Mitte (in der Simulation von selbst)'); } } else sperrT = 0;
     alt = {aktiv: z.aktiv, inKurve: z.inKurve, erinnern: z.erinnern, hupe: z.hupe, fahrt: z.fahrt};
   }
   function bild(jetzt) {
@@ -1635,13 +1635,14 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     if (szen) inL.value = -W.leanSoll;
     $('o-l').textContent = Math.abs(W.leanSoll) < .5 ? '0°' : Math.abs(W.leanSoll) + '° ' + (W.leanSoll > 0 ? 'links' : 'rechts');
     const m = $('meld'); let t = 'Blinker aus', am = 0;
-    if (z.gesperrt && z.aktiv !== 3) { t = 'Box hat abgeschaltet: ' + z.grund; am = 1; }
+    if (z.gesperrt && z.aktiv !== 3) { t = 'Box hat abgeschaltet: ' + z.grund + (szen ? '' : ' · Schalter auf Mitte stellen'); am = 1; }
     else if (z.aktiv && z.erinnern) { t = 'Piepser: Blinker ist noch an'; am = 1; }
     else if (z.aktiv === 3 && z.quelle === 'notbrems') { t = 'Notbremsung: Warnblinker'; am = 1; }
     else if (z.aktiv === 3) t = 'Warnblinker';
     else if (z.aktiv && !z.fahrt && cfg.nur_fahrt) t = 'Stillstand: Blinkzeit angehalten';
     else if (z.aktiv && z.inKurve) t = 'Kurve erkannt';
     else if (z.aktiv) t = 'Blinkt ' + (z.aktiv === 1 ? 'links' : 'rechts') + ' · ' + z.tBlink.toFixed(0) + ' s';
+    $('sch').classList.toggle('zurueck', !szen && !!z.gesperrt && z.aktiv !== 3);
     m.textContent = t; m.classList.toggle('am', !!am);
     const blinkIn = (W.t * 1.4 % 1) < .5;                                         // der alte Blinkgeber taktet das Schaltersignal
     kl(0, 1); kl(1, 1); kl(2, W.schalter === 1 && blinkIn); kl(3, W.schalter === 2 && blinkIn);
