@@ -57,6 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes puls{50%{box-shadow:0 0 0 3px var(--amber)}}
 #sch.zurueck button[data-v="0"]{animation:puls 1s infinite;color:var(--amber)}
 @media (prefers-reduced-motion:reduce){#sch.zurueck button[data-v="0"]{animation:none;box-shadow:0 0 0 2px var(--amber)}}
+.mitte{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);min-height:46px;padding:10px 20px;border-radius:999px;border:0;background:var(--amber);color:#1a1200;font:700 15px var(--disp);letter-spacing:.03em;box-shadow:0 6px 22px rgba(0,0,0,.5);white-space:nowrap}
+.mitte:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel2);padding:4px;border-radius:12px;margin-top:6px}
 .seg button{border:0;background:none;border-radius:9px;padding:11px 4px;font:600 14px var(--disp);letter-spacing:.05em;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--amber);color:#1a1200}
@@ -300,6 +302,7 @@ html{scroll-behavior:smooth}
         <div class="hud"><b id="h-v">0</b><span>km/h</span></div>
         <div class="hud2">Schräglage <b id="h-l">0°</b></div>
         <div class="meld" id="meld">Bereit</div>
+        <button class="mitte" id="mitte" type="button" hidden>Antippen: Schalter zurück auf Mitte</button>
       </div>
       <div class="card">
         <h2>Szenario fahren</h2>
@@ -1441,6 +1444,8 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   const zurueck = () => { inL.value = 0; W.leanSoll = 0; };
   ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'change', 'keyup', 'blur'].forEach(ev => inL.addEventListener(ev, () => { if (!szen) zurueck(); }));
 
+  $('mitte').onclick = () => setSch(0);
+
   // ---- Szenarien
   const szEl = $('sz');
   Object.entries(MAXI_SZENARIEN).forEach(([k, s]) => {
@@ -1635,7 +1640,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     if (szen) inL.value = -W.leanSoll;
     $('o-l').textContent = Math.abs(W.leanSoll) < .5 ? '0°' : Math.abs(W.leanSoll) + '° ' + (W.leanSoll > 0 ? 'links' : 'rechts');
     const m = $('meld'); let t = 'Blinker aus', am = 0;
-    if (z.gesperrt && z.aktiv !== 3) { t = 'Box hat abgeschaltet: ' + z.grund + (szen ? '' : ' · Schalter auf Mitte stellen'); am = 1; }
+    if (z.gesperrt && z.aktiv !== 3) { t = 'Box hat abgeschaltet: ' + z.grund; am = 1; }
     else if (z.aktiv && z.erinnern) { t = 'Piepser: Blinker ist noch an'; am = 1; }
     else if (z.aktiv === 3 && z.quelle === 'notbrems') { t = 'Notbremsung: Warnblinker'; am = 1; }
     else if (z.aktiv === 3) t = 'Warnblinker';
@@ -1643,6 +1648,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     else if (z.aktiv && z.inKurve) t = 'Kurve erkannt';
     else if (z.aktiv) t = 'Blinkt ' + (z.aktiv === 1 ? 'links' : 'rechts') + ' · ' + z.tBlink.toFixed(0) + ' s';
     $('sch').classList.toggle('zurueck', !szen && !!z.gesperrt && z.aktiv !== 3);
+    $('mitte').hidden = !(!szen && z.gesperrt && z.aktiv !== 3);
     m.textContent = t; m.classList.toggle('am', !!am);
     const blinkIn = (W.t * 1.4 % 1) < .5;                                         // der alte Blinkgeber taktet das Schaltersignal
     kl(0, 1); kl(1, 1); kl(2, W.schalter === 1 && blinkIn); kl(3, W.schalter === 2 && blinkIn);
