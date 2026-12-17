@@ -1,0 +1,5 @@
+# Öffentlich ist nur die Demo-Seite (docs/) – Firmware, Platine und Gehäuse bleiben lokal
+/*
+!/docs/
+!/README.md
+!/.gitignore
