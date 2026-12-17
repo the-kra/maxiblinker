@@ -478,6 +478,8 @@ html{scroll-behavior:smooth}
       <h2>Erinnerung</h2>
       <div class="mx-row"><label for="mx-t_erin">Piepser beginnt nach</label><output id="mx-o-t_erin"></output>
         <input type="range" id="mx-t_erin" data-k="t_erin" min="0" max="50" step="1"><p>0 s = piepst sofort im Blinktakt mit.</p></div>
+      <div class="mx-row"><label for="mx-n_erin">… oder nach Blinkvorgängen</label><output id="mx-o-n_erin"></output>
+        <input type="range" id="mx-n_erin" data-k="n_erin" min="0" max="100" step="1"><p>Die Box zählt jedes Aufleuchten mit. Es gilt, was zuerst erreicht ist: Zeit oder Anzahl.</p></div>
       <div class="mx-row"><label>Piepmuster</label>
         <div class="mx-seg" data-k="piep"><button data-v="1">Tick</button><button data-v="2">Im Blinktakt</button><button data-v="3">Dringend</button></div></div>
       <div class="mx-row"><label for="mx-nur_fahrt">Zeit läuft nur während der Fahrt</label>
@@ -490,6 +492,8 @@ html{scroll-behavior:smooth}
       <h2>Automatisch abschalten</h2>
       <div class="mx-row"><label for="mx-t_aus">Spätestens nach</label><output id="mx-o-t_aus"></output>
         <input type="range" id="mx-t_aus" data-k="t_aus" min="0" max="120" step="5"></div>
+      <div class="mx-row"><label for="mx-n_aus">… oder nach Blinkvorgängen</label><output id="mx-o-n_aus"></output>
+        <input type="range" id="mx-n_aus" data-k="n_aus" min="0" max="200" step="5"></div>
       <div class="mx-row"><label for="mx-kurve">Nach der Kurve abschalten</label>
         <span class="mx-sw"><input type="checkbox" id="mx-kurve" data-k="kurve"><i></i></span>
         <p>Der Lagesensor erkennt Abbiegen und wieder Geradeausfahren.</p></div>
@@ -562,7 +566,8 @@ html{scroll-behavior:smooth}
   root.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { Promise.resolve(G().cmd(b.dataset.cmd)).catch(() => toast('Keine Verbindung zur Box')); if (MELD[b.dataset.cmd]) toast(MELD[b.dataset.cmd]); if (b.dataset.cmd === 'werk') cfg = null; });
 
   const sek = v => v + ' s';
-  const TEXT = {t_erin: sek, t_aus: v => +v ? sek(v) : 'nie', hupe_nach: v => +v ? sek(v) : 'aus', winkel: v => v + '°', hz: v => Math.round(v * 60) + ' / min'};
+  const mal = v => +v ? v + ' ×' : 'aus';
+  const TEXT = {n_erin: mal, n_aus: mal, t_erin: sek, t_aus: v => +v ? sek(v) : 'nie', hupe_nach: v => +v ? sek(v) : 'aus', winkel: v => v + '°', hz: v => Math.round(v * 60) + ' / min'};
   const senden = (k, v) => { anfassen = Date.now(); if (cfg) cfg[k] = v; zeigCfg(); Promise.resolve(G().cfg({[k]: v})).catch(() => toast('Keine Verbindung zur Box')); };
   root.querySelectorAll('input[data-k]').forEach(e => {
     if (e.type === 'checkbox') e.onchange = () => senden(e.dataset.k, e.checked ? 1 : 0);
@@ -580,7 +585,7 @@ html{scroll-behavior:smooth}
     $('mx-modus-t').textContent = +cfg.modus ? 'Die Box taktet die Blinker selbst und schaltet sie ab, auch wenn der Schalter noch eingerastet ist.'
       : 'Die Blinker bleiben, wie sie sind. Die Box piepst nur, wenn du vergisst abzuschalten.';
     const auto = !!+cfg.modus;
-    ['t_aus', 'kurve', 'winkel', 'spur', 'beschl'].forEach(k => { const r = $('mx-' + k).closest('.mx-row'); r.style.opacity = auto || k === 'kurve' || k === 'winkel' || k === 'spur' ? 1 : .45; });
+    ['t_aus', 'n_aus', 'kurve', 'winkel', 'spur', 'beschl'].forEach(k => { const r = $('mx-' + k).closest('.mx-row'); r.style.opacity = auto || k === 'kurve' || k === 'winkel' || k === 'spur' ? 1 : .45; });
   }
 
   const NAME = ['Aus', 'Blinkt links', 'Blinkt rechts', 'Warnblinker'];
@@ -603,7 +608,7 @@ html{scroll-behavior:smooth}
     const ende = +cfg.modus && +cfg.t_aus ? +cfg.t_aus : Math.max(+cfg.t_erin * 1.6, 10), blink = s.aktiv === 1 || s.aktiv === 2;
     const bar = $('mx-bar'); bar.style.width = (blink ? Math.min(100, s.tBlink / ende * 100) : 0) + '%'; bar.classList.toggle('warn', !!s.erinnern);
     $('mx-mark').style.left = Math.min(100, +cfg.t_erin / ende * 100) + '%';
-    $('mx-bl').textContent = 'Blinkzeit ' + (blink ? s.tBlink.toFixed(0) : 0) + ' s';
+    $('mx-bl').textContent = 'Blinkzeit ' + (blink ? s.tBlink.toFixed(0) : 0) + ' s' + (blink && s.nBlink != null ? ' · ' + s.nBlink + ' ×' : '');
     $('mx-br').textContent = +cfg.modus && +cfg.t_aus ? 'aus nach ' + cfg.t_aus + ' s' : 'Piepser ab ' + cfg.t_erin + ' s';
     const f = $('mx-c-fahrt'); f.textContent = s.fahrt ? 'Fahrt' : 'Stillstand'; f.className = s.fahrt ? 'ok' : '';
     $('mx-c-ub').textContent = s.ub.toFixed(1).replace('.', ',') + ' V';
@@ -631,15 +636,15 @@ html{scroll-behavior:smooth}
 <script>
 // Maxi-Blinker Steuerlogik – JavaScript-Zwilling von firmware/src/logik.h (gleiche Namen, gleiche Regeln).
 // Wird in der Simulation als "Gerät" verwendet und von test_logik.js geprüft.
-const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1};
+const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1, n_erin: 0, n_aus: 0};
 
 function MaxiLogik(cfg) {
-  const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, spurBasis: 0, spurMax: 0, tSpur: 0, tLage: 0, nachKurve: 0, erinnern: 0,
+  const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, spurBasis: 0, spurMax: 0, tSpur: 0, tLage: 0, nBlink: 0, nachKurve: 0, erinnern: 0,
              gesperrt: 0, schalter: 0, lampL: 0, lampR: 0, piep: 0, hupe: 0, hupeRest: 0, hupeGegeben: 0, grund: '', fahrt: 0, stillT: 9,
              roll: 0, test: -1, axF: 0, tBrems: 0, tWeiter: 0, schnell: 0};
 
   function start(w, q) {
-    z.aktiv = w; z.quelle = q; z.tOn = 0; z.tBlink = 0; z.psi = 0; z.psiMax = 0; z.inKurve = 0; z.tGerade = 0; z.tZurueck = 0; z.spurBasis = 0; z.spurMax = 0; z.tSpur = 0; z.tLage = 0;
+    z.aktiv = w; z.quelle = q; z.tOn = 0; z.tBlink = 0; z.psi = 0; z.psiMax = 0; z.inKurve = 0; z.tGerade = 0; z.tZurueck = 0; z.spurBasis = 0; z.spurMax = 0; z.tSpur = 0; z.tLage = 0; z.nBlink = 0;
     z.nachKurve = 0; z.erinnern = 0; z.hupeGegeben = 0; z.grund = ''; z.tWeiter = 0;
   }
   function stop(grund) {
@@ -693,6 +698,7 @@ function MaxiLogik(cfg) {
       else if (z.aktiv !== 3 && z.quelle !== 'komfort') {
         const dir = z.aktiv === 1 ? 1 : -1;
         if (z.fahrt || !cfg.nur_fahrt) z.tBlink += dt;
+        z.nBlink = Math.floor(z.tBlink * cfg.hz + 1e-6);          // fertige Blinkvorgaenge: die Box taktet selbst, also zaehlt sie mit
         z.psi += e.gz * dt;
         const p = z.psi * dir;
         if (p > z.psiMax) z.psiMax = p;
@@ -719,8 +725,9 @@ function MaxiLogik(cfg) {
         else {
           if (fertig) z.nachKurve = 1;
           if (cfg.modus && cfg.t_aus > 0 && z.tBlink >= cfg.t_aus) stop('Zeit abgelaufen');
+          else if (cfg.modus && cfg.n_aus > 0 && z.nBlink >= cfg.n_aus) stop('Anzahl erreicht');
           else {
-            z.erinnern = z.nachKurve || z.tBlink >= cfg.t_erin ? 1 : 0;
+            z.erinnern = z.nachKurve || z.tBlink >= cfg.t_erin || (cfg.n_erin > 0 && z.nBlink >= cfg.n_erin) ? 1 : 0;
             if (cfg.hupe_nach > 0 && z.tBlink >= cfg.hupe_nach && !z.hupeGegeben) { z.hupeGegeben = 1; z.hupeRest = 0.25; }
           }
         }
@@ -1625,7 +1632,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
       else log((alt.aktiv === 3 ? 'Warnblinker aus: ' : 'Blinker aus: ') + z.grund, z.grund !== 'Schalter' && z.grund !== 'App');
     }
     if (z.inKurve && !alt.inKurve) log('Kurve erkannt: ' + Math.abs(z.psi).toFixed(0) + '° Richtungsänderung');
-    if (z.erinnern && !alt.erinnern) log(z.nachKurve ? 'Kurve fertig, Blinker noch an: Piepser' : 'Blinkzeit ' + cfg.t_erin + ' s erreicht: Piepser', 1);
+    if (z.erinnern && !alt.erinnern) log(z.nachKurve ? 'Kurve fertig, Blinker noch an: Piepser' : cfg.n_erin > 0 && z.nBlink >= cfg.n_erin && z.tBlink < cfg.t_erin ? cfg.n_erin + ' Blinkvorgänge erreicht: Piepser' : 'Blinkzeit ' + cfg.t_erin + ' s erreicht: Piepser', 1);
     if (z.hupe && !alt.hupe) log('Hupe', 1);
     if (z.fahrt !== alt.fahrt && z.aktiv && cfg.nur_fahrt) log(z.fahrt ? 'Fahrt erkannt: Blinkzeit läuft' : 'Stillstand erkannt: Blinkzeit angehalten');
     alt = {aktiv: z.aktiv, inKurve: z.inKurve, erinnern: z.erinnern, hupe: z.hupe, fahrt: z.fahrt};
@@ -1646,7 +1653,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     else if (z.aktiv === 3) t = 'Warnblinker';
     else if (z.aktiv && !z.fahrt && cfg.nur_fahrt) t = 'Stillstand: Blinkzeit angehalten';
     else if (z.aktiv && z.inKurve) t = 'Kurve erkannt';
-    else if (z.aktiv) t = 'Blinkt ' + (z.aktiv === 1 ? 'links' : 'rechts') + ' · ' + z.tBlink.toFixed(0) + ' s';
+    else if (z.aktiv) t = 'Blinkt ' + (z.aktiv === 1 ? 'links' : 'rechts') + ' · ' + z.tBlink.toFixed(0) + ' s · ' + z.nBlink + ' ×';
     $('sch').classList.toggle('zurueck', !szen && !!z.gesperrt && z.aktiv !== 3);
     $('mitte').hidden = !(!szen && z.gesperrt && z.aktiv !== 3);
     m.textContent = t; m.classList.toggle('am', !!am);
