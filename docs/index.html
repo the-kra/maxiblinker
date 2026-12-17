@@ -171,6 +171,7 @@ html{scroll-behavior:smooth}
 .runter b{font:600 15px var(--disp);color:var(--amber)}
 @keyframes hupf{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.runter svg{animation:none}}
+#pcb .aufdruck{fill:#f2f5f7;font-size:10.5px;font-weight:600;text-anchor:middle;letter-spacing:.04em;pointer-events:none}
 #pcb .mass{stroke:#8d99a8;stroke-width:1.2;fill:none}
 #pcb .masstx{fill:#e9eef3;font-size:12px;font-weight:600;text-anchor:middle}
 #maxitip{position:fixed;z-index:50;display:none;max-width:270px;background:#0c0f14;border:1px solid var(--amber);border-radius:10px;padding:9px 11px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none;font-size:13px;line-height:1.4}
@@ -879,6 +880,7 @@ function MaxiPlatine(PD, opt) {
     g.addEventListener('mousemove', e => maxiTip(e, t.ref, PD));
     g.addEventListener('mouseleave', () => { hover(t.ref, 0); opt.onHover && opt.onHover(t.ref, 0); maxiTip(null); });
   });
+  el('text', {x: bx(-12.75), y: by(-21.5) + 3.5, class: 'aufdruck'}, 'kranzlab');                    // Bestückungsdruck Oberseite
   // Klemmenschrauben: anklickbar als Messpunkt
   const schraube = kx.map((x, i) => {
     const g = el('g', {class: 'schr', tabindex: 0, role: 'button', 'aria-label': 'Klemme ' + MAXI_KLEMMEN[i][0] + ' messen'});
