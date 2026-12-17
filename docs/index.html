@@ -1596,6 +1596,11 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     g.moveTo(-36, -150); g.lineTo(-60, -252); g.quadraticCurveTo(-58, -276, -34, -280); g.lineTo(34, -280); g.quadraticCurveTo(58, -276, 60, -252); g.lineTo(36, -150); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -274); g.lineTo(0, -156); g.stroke();   // Rückennaht
     g.fillStyle = '#9aa6b4'; rr(-33, -246, 66, 5, 2.5);                              // Reflexstreifen
+    g.save(); g.fillStyle = '#ffc24d'; g.textAlign = 'center'; g.textBaseline = 'middle';      // Rueckenaufdruck: Liebe, Lachen, Leben
+    g.font = '700 31px "PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3;
+    ['\u7231', '\u7b11', '\u751f'].forEach((c, i) => g.fillText(c, (i - 1) * 32, -211));
+    g.restore();
     g.fillStyle = '#1d242d'; rr(-17, -290, 34, 16, 6);                               // Kragen
     // Helm von hinten: Schale mit Lichtkante, Streifen, Luftauslass, Nackenpolster
     g.save();
