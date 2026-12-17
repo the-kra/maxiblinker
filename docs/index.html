@@ -463,6 +463,7 @@ html{scroll-behavior:smooth}
       <div class="mx-fb2">
         <button data-cmd="aus">Blinker aus</button>
         <button data-cmd="hupe">Hupe kurz</button>
+        <button data-cmd="enten" style="grid-column:1/-1">Hupe: Alle meine Entchen</button>
       </div>
     </div>
   </section>
@@ -487,6 +488,10 @@ html{scroll-behavior:smooth}
         <p>An der Ampel wird die Blinkzeit angehalten.</p></div>
       <div class="mx-row"><label for="mx-hupe_nach">Hupe als letzte Warnung</label><output id="mx-o-hupe_nach"></output>
         <input type="range" id="mx-hupe_nach" data-k="hupe_nach" min="0" max="120" step="5"><p>Ein kurzer Hupton. Im Straßenverkehr auf „aus“ lassen.</p></div>
+      <div class="mx-row"><label for="mx-enten">Alle meine Entchen</label>
+        <span class="mx-sw"><input type="checkbox" id="mx-enten" data-k="enten"><i></i></span>
+        <p>Nach jeder dritten Kurve hupt die Box den Rhythmus des Lieds. Eine Hupe hat nur einen Ton, die Melodie fehlt also. Nur abseits der Straße.</p>
+        <button class="mx-btn" data-cmd="enten" type="button" style="margin-top:8px">Jetzt probehupen</button></div>
     </div>
     <div class="mx-card">
       <h2>Automatisch abschalten</h2>
@@ -562,7 +567,7 @@ html{scroll-behavior:smooth}
     root.querySelectorAll('.mx-page').forEach(p => p.classList.toggle('on', p.dataset.page === b.dataset.tab));
   });
   const toast = t => { const e = $('mx-toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); };
-  const MELD = {kal: 'Lagesensor kalibriert', test: 'Ausgänge werden geprüft', werk: 'Werkseinstellungen geladen', hupe: 'Hupe'};
+  const MELD = {kal: 'Lagesensor kalibriert', test: 'Ausgänge werden geprüft', werk: 'Werkseinstellungen geladen', hupe: 'Hupe', enten: 'Alle meine Entchen'};
   root.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { Promise.resolve(G().cmd(b.dataset.cmd)).catch(() => toast('Keine Verbindung zur Box')); if (MELD[b.dataset.cmd]) toast(MELD[b.dataset.cmd]); if (b.dataset.cmd === 'werk') cfg = null; });
 
   const sek = v => v + ' s';
@@ -636,11 +641,13 @@ html{scroll-behavior:smooth}
 <script>
 // Maxi-Blinker Steuerlogik – JavaScript-Zwilling von firmware/src/logik.h (gleiche Namen, gleiche Regeln).
 // Wird in der Simulation als "Gerät" verwendet und von test_logik.js geprüft.
-const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1, n_erin: 0, n_aus: 0};
+const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1, n_erin: 0, n_aus: 0, enten: 0};
+// Hup-Rhythmus von „Alle meine Entchen“ (eine Hupe hat nur einen Ton): [an s, Pause s]
+const MAXI_ENTEN = [[.2, .12], [.2, .12], [.2, .12], [.2, .12], [.5, .14], [.5, .3], [.2, .12], [.2, .12], [.2, .12], [.2, .12], [.9, 0]];
 
 function MaxiLogik(cfg) {
   const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, spurBasis: 0, spurMax: 0, tSpur: 0, tLage: 0, nBlink: 0, nachKurve: 0, erinnern: 0,
-             gesperrt: 0, schalter: 0, lampL: 0, lampR: 0, piep: 0, hupe: 0, hupeRest: 0, hupeGegeben: 0, grund: '', fahrt: 0, stillT: 9,
+             gesperrt: 0, schalter: 0, lampL: 0, lampR: 0, piep: 0, hupe: 0, hupeRest: 0, hupeGegeben: 0, kurven: 0, entT: -1, grund: '', fahrt: 0, stillT: 9,
              roll: 0, test: -1, axF: 0, tBrems: 0, tWeiter: 0, schnell: 0};
 
   function start(w, q) {
@@ -648,6 +655,7 @@ function MaxiLogik(cfg) {
     z.nachKurve = 0; z.erinnern = 0; z.hupeGegeben = 0; z.grund = ''; z.tWeiter = 0;
   }
   function stop(grund) {
+    if (grund === 'Kurve fertig') { z.kurven++; if (cfg.enten && z.kurven % 3 === 0) z.entT = 0; }
     if (z.schalter) z.gesperrt = z.schalter;      // Schalter noch eingerastet: erst nach "Mitte" wieder scharf
     z.aktiv = 0; z.erinnern = 0; z.grund = grund;
   }
@@ -656,6 +664,7 @@ function MaxiLogik(cfg) {
     else if (c === 'warn') { if (z.aktiv === 3) stop('App'); else start(3, 'app'); }
     else if (c === 'aus') { if (z.aktiv) stop('App'); }
     else if (c === 'hupe') z.hupeRest = 0.4;
+    else if (c === 'enten') z.entT = 0;
     else if (c === 'test') z.test = 0;
     else if (c === 'werk') Object.assign(cfg, MAXI_WERK);
   }
@@ -746,7 +755,13 @@ function MaxiLogik(cfg) {
       if (z.test >= 1.8) z.test = -1;
     }
     z.hupeRest = Math.max(0, z.hupeRest - dt);
-    z.hupe = z.hupeRest > 0 ? 1 : 0;
+    let ent = 0;
+    if (z.entT >= 0) {
+      z.entT += dt; let t = z.entT, i = 0;
+      while (i < MAXI_ENTEN.length && t >= MAXI_ENTEN[i][0] + MAXI_ENTEN[i][1]) { t -= MAXI_ENTEN[i][0] + MAXI_ENTEN[i][1]; i++; }
+      if (i >= MAXI_ENTEN.length) z.entT = -1; else ent = t < MAXI_ENTEN[i][0] ? 1 : 0;
+    }
+    z.hupe = z.hupeRest > 0 || ent ? 1 : 0;
   }
   return {z, cfg, schritt, cmd};
 }
@@ -1633,9 +1648,10 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     }
     if (z.inKurve && !alt.inKurve) log('Kurve erkannt: ' + Math.abs(z.psi).toFixed(0) + '° Richtungsänderung');
     if (z.erinnern && !alt.erinnern) log(z.nachKurve ? 'Kurve fertig, Blinker noch an: Piepser' : cfg.n_erin > 0 && z.nBlink >= cfg.n_erin && z.tBlink < cfg.t_erin ? cfg.n_erin + ' Blinkvorgänge erreicht: Piepser' : 'Blinkzeit ' + cfg.t_erin + ' s erreicht: Piepser', 1);
-    if (z.hupe && !alt.hupe) log('Hupe', 1);
+    if (z.entT >= 0 && !(alt.ent >= 0)) log('Kurve Nr. ' + z.kurven + ': Hupe „Alle meine Entchen“', 1);
+    else if (z.hupe && !alt.hupe && z.entT < 0) log('Hupe', 1);
     if (z.fahrt !== alt.fahrt && z.aktiv && cfg.nur_fahrt) log(z.fahrt ? 'Fahrt erkannt: Blinkzeit läuft' : 'Stillstand erkannt: Blinkzeit angehalten');
-    alt = {aktiv: z.aktiv, inKurve: z.inKurve, erinnern: z.erinnern, hupe: z.hupe, fahrt: z.fahrt};
+    alt = {aktiv: z.aktiv, inKurve: z.inKurve, erinnern: z.erinnern, hupe: z.hupe, fahrt: z.fahrt, ent: z.entT};
   }
   function bild(jetzt) {
     rest += Math.min(.1, (jetzt - letzte) / 1000); letzte = jetzt;
