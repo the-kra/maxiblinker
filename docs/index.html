@@ -625,12 +625,12 @@ html{scroll-behavior:smooth}
 const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1};
 
 function MaxiLogik(cfg) {
-  const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, nachKurve: 0, erinnern: 0,
+  const z = {aktiv: 0, quelle: '', tOn: 0, tBlink: 0, psi: 0, psiMax: 0, inKurve: 0, tGerade: 0, tZurueck: 0, spurBasis: 0, spurMax: 0, tSpur: 0, nachKurve: 0, erinnern: 0,
              gesperrt: 0, schalter: 0, lampL: 0, lampR: 0, piep: 0, hupe: 0, hupeRest: 0, hupeGegeben: 0, grund: '', fahrt: 0, stillT: 9,
              roll: 0, test: -1, axF: 0, tBrems: 0, tWeiter: 0, schnell: 0};
 
   function start(w, q) {
-    z.aktiv = w; z.quelle = q; z.tOn = 0; z.tBlink = 0; z.psi = 0; z.psiMax = 0; z.inKurve = 0; z.tGerade = 0; z.tZurueck = 0;
+    z.aktiv = w; z.quelle = q; z.tOn = 0; z.tBlink = 0; z.psi = 0; z.psiMax = 0; z.inKurve = 0; z.tGerade = 0; z.tZurueck = 0; z.spurBasis = 0; z.spurMax = 0; z.tSpur = 0;
     z.nachKurve = 0; z.erinnern = 0; z.hupeGegeben = 0; z.grund = ''; z.tWeiter = 0;
   }
   function stop(grund) {
@@ -696,7 +696,11 @@ function MaxiLogik(cfg) {
             if (z.tGerade >= (cfg.beschl && e.ax > 0.12 ? 0.4 : 1.5)) fertig = 'Kurve fertig';
           }
         }
-        if (!fertig && cfg.spur && !z.inKurve && z.psiMax >= 3 && p <= 0.35 * z.psiMax) {
+        // Spurwechsel: hinaus- und wieder zuruecklenken innerhalb von 8 s. Ein aelteres Auslenken zaehlt nicht mehr.
+        const q = (z.psi - z.spurBasis) * dir;
+        if (q > z.spurMax) z.spurMax = q;
+        if (z.spurMax >= 3) { z.tSpur += dt; if (z.tSpur > 8) { z.spurBasis = z.psi; z.spurMax = 0; z.tSpur = 0; z.tZurueck = 0; } }
+        if (!fertig && cfg.spur && !z.inKurve && z.spurMax >= 3 && q <= 0.35 * z.spurMax) {
           z.tZurueck += dt;
           if (z.tZurueck >= 0.8) fertig = 'Spurwechsel fertig';
         } else z.tZurueck = 0;
@@ -1427,7 +1431,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   const inL = $('in-l');
   inL.oninput = () => { stopSz(); W.leanSoll = -inL.value; };              // Regler nach rechts = Schräglage rechts
   const zurueck = () => { inL.value = 0; W.leanSoll = 0; };
-  ['pointerup', 'pointercancel', 'keyup', 'blur'].forEach(ev => inL.addEventListener(ev, () => { if (!szen) zurueck(); }));
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'change', 'keyup', 'blur'].forEach(ev => inL.addEventListener(ev, () => { if (!szen) zurueck(); }));
 
   // ---- Szenarien
   const szEl = $('sz');
@@ -1511,7 +1515,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     g.strokeStyle = '#59636f'; g.lineWidth = 3;                                   // Randlinien
     [-1, 1].forEach(s => { g.beginPath(); for (let d = 0; d <= 1.001; d += .05) g.lineTo(mx(d) + s * hw(d) * .94, yy(d)); g.stroke(); });
     g.fillStyle = '#c9d2dc';                                                      // Leitlinie
-    const ph = (W.weg / 12) % 1;
+    const ph = (W.weg / 7) % 1;
     for (let i = 0; i < 14; i++) {
       const z0 = i + 1 - ph, z1 = z0 + .45, d0 = 1 - 1 / (1 + z0 * .28), d1 = 1 - 1 / (1 + z1 * .28);
       if (d0 < 0) continue;
@@ -1527,6 +1531,16 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
         g.save(); g.fillStyle = c[1] ? c[0] : '#2a2f36'; if (c[1]) { g.shadowColor = c[0]; g.shadowBlur = 26; }
         g.beginPath(); g.arc(x, y - (398 - i * 39) * sc, 15 * sc, 0, 7); g.fill(); g.restore();
       });
+    }
+    g.fillStyle = '#d7dee6';                                                      // Leitpfloecke am Rand: lassen das Tempo spueren
+    const pp = (W.weg / 14) % 1;
+    for (let i = 13; i >= 0; i--) {
+      const z0 = i + 1 - pp, d0 = 1 - 1 / (1 + z0 * .5), sc = hw(d0) / 310;
+      [-1, 1].forEach(sd => { const x = mx(d0) + sd * hw(d0) * 1.07, y = yy(d0); g.fillStyle = '#d7dee6'; g.fillRect(x - 3 * sc, y - 46 * sc, 6 * sc, 46 * sc); g.fillStyle = sd < 0 ? '#e9eef2' : '#ff5a3c'; g.fillRect(x - 3 * sc, y - 40 * sc, 6 * sc, 9 * sc); });
+    }
+    if (W.v > 14) {                                                               // Fahrtwind-Striche ab etwa 50 km/h
+      g.strokeStyle = 'rgba(200,215,235,' + Math.min(.22, (W.v - 14) / 90) + ')'; g.lineWidth = 2;
+      for (let i = 0; i < 10; i++) { const a = (i * 137.5) % 360 * Math.PI / 180, f = ((W.weg / 9 + i * .37) % 1), r0 = 120 + f * 420, r1 = r0 + 30 + W.v * 2.2; g.beginPath(); g.moveTo(CW / 2 + Math.cos(a) * r0, HOR + Math.sin(a) * r0 * .55); g.lineTo(CW / 2 + Math.cos(a) * r1, HOR + Math.sin(a) * r1 * .55); g.stroke(); }
     }
     // Motorrad von hinten, kippt um den Aufstandspunkt
     g.save(); g.translate(CW / 2, CH - 26); g.rotate(-W.lean * Math.PI / 180);
