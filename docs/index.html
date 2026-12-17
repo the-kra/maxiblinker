@@ -39,6 +39,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sz button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 8px;font:600 14px/1.2 var(--disp);letter-spacing:.03em;min-height:54px}
 .sz button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:rgba(255,171,26,.1)}
+.szerw{margin:10px 0 0;padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;background:var(--panel2);font-size:13.5px}
+.szerw b{font:600 12.5px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.szerw ol{margin:6px 0 0;padding-left:20px;line-height:1.5}
 .sztext{color:var(--mut);font-size:13.5px;margin:10px 0 0;min-height:40px}
 .fahrer{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
 .fahrer label{font-weight:500;display:flex;justify-content:space-between;gap:8px}
@@ -285,6 +288,7 @@ html{scroll-behavior:smooth}
         <h2>Szenario fahren</h2>
         <div class="sz" id="sz"></div>
         <p class="sztext" id="sztext">Ein Szenario wählen oder unten selbst fahren. Der Fahrer in den Szenarien stellt den Blinkerschalter nie zurück.</p>
+        <div class="szerw" id="szerw" hidden><b>Erwartetes Verhalten</b><ol id="szerw-l"></ol></div>
       </div>
       <div class="card" id="messen">
         <h2>Platine: Verkabelung und Messen</h2>
@@ -745,18 +749,24 @@ if (typeof module !== 'undefined') module.exports = {MaxiWelt};
 
 // Fahr-Szenarien: Liste von [Zeit s, Aktion]. Aktionen setzen Sollwerte der Welt (v in km/h, lean in °, + = links).
 const MAXI_SZENARIEN = {
-  abbiegen_l: {name: 'Links abbiegen', text: 'Blinker links, bremsen, 90° nach links abbiegen, Gas geben. Der Schalter bleibt eingerastet.',
+  abbiegen_l: {erwartet: ["Blinker links blinkt, kein Piepser.", "In der Kurve meldet die Box „Kurve erkannt“.", "Kurz nach dem Aufrichten und Gasgeben, nach rund 9 s, schaltet sie ab: „Kurve fertig“.", "Der Schalter ist noch eingerastet. Die Box bleibt gesperrt, bis er einmal in der Mitte war."],
+    name: 'Links abbiegen', text: 'Blinker links, bremsen, 90° nach links abbiegen, Gas geben. Der Schalter bleibt eingerastet.',
     start: {v: 50}, ablauf: [[0.5, {schalter: 1}], [1.5, {v: 20}], [4.5, {lean: 15}], [7.9, {lean: 0, v: 55}], [14, {ende: 1}]]},
-  abbiegen: {name: 'Rechts abbiegen', text: 'Blinker rechts, bremsen, 90° abbiegen, Gas geben. Der Schalter bleibt eingerastet.',
+  abbiegen: {erwartet: ["Blinker rechts blinkt, kein Piepser.", "In der Kurve meldet die Box „Kurve erkannt“.", "Kurz nach dem Aufrichten und Gasgeben, nach rund 9 s, schaltet sie ab: „Kurve fertig“.", "Der Schalter ist noch eingerastet. Die Box bleibt gesperrt, bis er einmal in der Mitte war."],
+    name: 'Rechts abbiegen', text: 'Blinker rechts, bremsen, 90° abbiegen, Gas geben. Der Schalter bleibt eingerastet.',
     start: {v: 50}, ablauf: [[0.5, {schalter: 2}], [1.5, {v: 20}], [4.5, {lean: -15}], [7.9, {lean: 0, v: 55}], [14, {ende: 1}]]},
-  spur: {name: 'Spurwechsel', text: 'Bei 80 km/h von der rechten auf die linke Spur und wieder zurück. Die Box schaltet den Blinker nach jedem Wechsel selbst ab.',
+  spur: {erwartet: ["Blinker links blinkt, das Motorrad wechselt auf die linke Spur.", "Nach dem Zurücklenken, nach rund 5 s, schaltet die Box ab: „Spurwechsel fertig“.", "Der Fahrer stellt den Schalter auf Mitte und dann nach rechts: Blinker rechts blinkt.", "Zurück auf der rechten Spur schaltet die Box wieder ab, nach rund 13 s."],
+    name: 'Spurwechsel', text: 'Bei 80 km/h von der rechten auf die linke Spur und wieder zurück. Die Box schaltet den Blinker nach jedem Wechsel selbst ab.',
     start: {v: 80}, ablauf: [[0.5, {schalter: 1}], [2.0, {lean: 8, quer: 1}], [3.3, {lean: -8}], [4.6, {lean: 0}], [7.0, {schalter: 0}],
       [8.5, {schalter: 2}], [10.0, {lean: -8, quer: 0}], [11.3, {lean: 8}], [12.6, {lean: 0}], [18, {ende: 1}]]},
-  notbrems: {name: 'Notbremsung', text: 'Vollbremsung aus 90 km/h: Der Warnblinker geht von selbst an, erst schnell, dann normal bis zur Weiterfahrt.',
+  notbrems: {erwartet: ["Nach rund 1,5 s erkennt die Box die Vollbremsung: Warnblinker an, obwohl kein Schalter betätigt ist.", "Solange stark gebremst wird, blinkt er schnell (4-mal je Sekunde), danach im normalen Takt.", "Im Stand blinkt er weiter.", "Kurz nach dem Anfahren, nach rund 8,5 s, geht er aus: „Weiterfahrt“."],
+    name: 'Notbremsung', text: 'Vollbremsung aus 90 km/h: Der Warnblinker geht von selbst an, erst schnell, dann normal bis zur Weiterfahrt.',
     start: {v: 90}, ablauf: [[1.0, {v: 0, bremse: 8}], [8.0, {v: 50, bremse: 3.5}], [13, {ende: 1}]]},
-  vergessen: {name: 'Blinker vergessen', text: 'Geradeaus mit 70 km/h, der Blinker bleibt an. Erst piepst es, dann schaltet die Box ab.',
+  vergessen: {erwartet: ["Blinker rechts blinkt, es kommt keine Kurve.", "Nach 15 s Blinkzeit piepst die Box im Blinktakt.", "Nach 60 s schaltet sie ab: „Zeit abgelaufen“.", "Beide Zeiten lassen sich in der App rechts verstellen."],
+    name: 'Blinker vergessen', text: 'Geradeaus mit 70 km/h, der Blinker bleibt an. Erst piepst es, dann schaltet die Box ab.',
     start: {v: 70}, ablauf: [[0.5, {schalter: 2}], [200, {ende: 1}]]},
-  ampel: {name: 'Ampel, dann links', text: 'Bei Rot stehen mit Blinker links: die Blinkzeit ist angehalten. Bei Grün anfahren und abbiegen.',
+  ampel: {erwartet: ["Das Motorrad steht bei Rot, Blinker links blinkt.", "Die Blinkzeit bleibt bei 0 s stehen: „Stillstand: Blinkzeit angehalten“. Es piepst nicht, egal wie lange Rot ist.", "Bei Grün fährt es an, die Blinkzeit läuft, die Box meldet „Kurve erkannt“.", "Nach dem Abbiegen und Aufrichten, nach rund 16 s, schaltet sie ab: „Kurve fertig“."],
+    name: 'Ampel, dann links', text: 'Bei Rot stehen mit Blinker links: die Blinkzeit ist angehalten. Bei Grün anfahren und abbiegen.',
     start: {v: 0}, ablauf: [[0.5, {schalter: 1}], [9, {v: 22}], [11.5, {lean: 15}], [15, {lean: 0, v: 50}], [21, {ende: 1}]]}
 };
 if (typeof module !== 'undefined') module.exports = {MAXI_SZENARIEN};
@@ -1425,6 +1435,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   let ampel = null;
   function startSz(k) {
     const s = MAXI_SZENARIEN[k]; szen = k; szI = 0; szT = 0; markSz(); $('sztext').textContent = s.text;
+    $('szerw').hidden = false; $('szerw-l').innerHTML = ''; s.erwartet.forEach(x => { const li = document.createElement('li'); li.textContent = x; $('szerw-l').appendChild(li); });
     setSch(0); L.schritt(0.02, W.sensor()); L.z.aktiv = 0; L.z.grund = ''; L.z.gesperrt = 0;
     W.v = s.start.v / 3.6; W.vSoll = s.start.v; W.lean = 0; W.leanSoll = 0; inL.value = 0; W.quer = 0; W.querSoll = 0;
     ampel = k === 'ampel' ? {weg: W.weg + 7, phase: 0} : null;
