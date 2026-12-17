@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top h1{font:700 30px/1.1 var(--disp);margin:2px 0 0;text-wrap:balance}
 .top p{margin:0;color:var(--mut);max-width:62ch;flex:1 1 320px}
 .ton{margin-left:auto;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;font:600 13px var(--disp);letter-spacing:.06em;display:flex;gap:8px;align-items:center}
+.ton.bestell{background:var(--amber);border-color:var(--amber);color:#1a1200}
+.unter{display:block;margin-top:4px;font:500 15px var(--body);font-style:italic;color:var(--amber)}
 .ton[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
 .ton svg{width:18px;height:18px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
@@ -280,9 +282,10 @@ html{scroll-behavior:smooth}
 <body>
 <div class="wrap">
   <header class="top">
-    <div><small>kranzlab</small><h1>Maxi-Blinker Simulation</h1></div>
+    <div><small>kranzlab</small><h1>Maxi-Blinker</h1><span class="unter">Eine Simulation für meinen kleinen Bro</span></div>
     <p>Die Box sitzt zwischen Blinkerschalter und Lampen. Sie piepst, wenn der Blinker vergessen wird, und schaltet ihn nach Kurve, Spurwechsel oder Zeit selbst ab. Rechts läuft die App genau so, wie sie der ESP32 ausliefert.</p>
-    <a class="ton" href="#messen" style="text-decoration:none;color:inherit">Platine &amp; Messen</a>
+    <button class="ton bestell" id="bestell" type="button">Bestellen</button>
+    <a class="ton" href="#messen" style="text-decoration:none;color:inherit;margin-left:0">Platine &amp; Messen</a>
     <a class="ton" href="gehaeuse.html" style="text-decoration:none;color:inherit;margin-left:0">Gehäuse in 3D</a>
     <button class="ton" id="ton" style="margin-left:0" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton ist an</span></button>
   </header>
@@ -1469,6 +1472,11 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'change', 'keyup', 'blur'].forEach(ev => inL.addEventListener(ev, () => { if (!szen) zurueck(); }));
 
   $('mitte').onclick = () => setSch(0);
+
+  $('bestell').onclick = () => {                                            // Bestellung als fertig vorbereitete E-Mail an kranzlab
+    const an = ['theodor', 'kranzlab.at'].join('@');
+    location.href = 'mailto:' + an + '?subject=' + encodeURIComponent('Maxi-Blinker bestellen') + '&body=' + encodeURIComponent('Lieber Bro,\n\nbitte bau mir das!\n\nMaxi-Blinker – die Blinkersteuerung fürs Motorrad.\n\nDanke und liebe Grüße');
+  };
 
   // ---- Szenarien
   const szEl = $('sz');
