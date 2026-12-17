@@ -1515,7 +1515,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     g.strokeStyle = '#59636f'; g.lineWidth = 3;                                   // Randlinien
     [-1, 1].forEach(s => { g.beginPath(); for (let d = 0; d <= 1.001; d += .05) g.lineTo(mx(d) + s * hw(d) * .94, yy(d)); g.stroke(); });
     g.fillStyle = '#c9d2dc';                                                      // Leitlinie
-    const ph = (W.weg / 7) % 1;
+    const ph = (W.weg / 4.5) % 1;
     for (let i = 0; i < 14; i++) {
       const z0 = i + 1 - ph, z1 = z0 + .45, d0 = 1 - 1 / (1 + z0 * .28), d1 = 1 - 1 / (1 + z1 * .28);
       if (d0 < 0) continue;
@@ -1533,7 +1533,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
       });
     }
     g.fillStyle = '#d7dee6';                                                      // Leitpfloecke am Rand: lassen das Tempo spueren
-    const pp = (W.weg / 14) % 1;
+    const pp = (W.weg / 9) % 1;
     for (let i = 13; i >= 0; i--) {
       const z0 = i + 1 - pp, d0 = 1 - 1 / (1 + z0 * .5), sc = hw(d0) / 310;
       [-1, 1].forEach(sd => { const x = mx(d0) + sd * hw(d0) * 1.07, y = yy(d0); g.fillStyle = '#d7dee6'; g.fillRect(x - 3 * sc, y - 46 * sc, 6 * sc, 46 * sc); g.fillStyle = sd < 0 ? '#e9eef2' : '#ff5a3c'; g.fillRect(x - 3 * sc, y - 40 * sc, 6 * sc, 9 * sc); });
