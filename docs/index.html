@@ -469,6 +469,7 @@ html{scroll-behavior:smooth}
 .mx button{font:inherit;color:inherit;cursor:pointer}
 .mx :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .mx-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.mx-mith [data-voll]{display:none!important}
 .mx-fuer{margin:5px 0 0;font:500 13.5px/1.2 var(--body);font-style:italic;color:var(--amber)}
 .mx-head h1{font:600 21px/1 var(--disp);letter-spacing:.02em;margin:0}
 .mx-head small{font:500 11px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:block;margin-bottom:4px}
@@ -563,7 +564,7 @@ html{scroll-behavior:smooth}
       <div class="mx-chip"><span>Schräglage</span><b id="mx-c-roll">–</b></div>
       <div class="mx-chip"><span>Richtungsänderung</span><b id="mx-c-psi">–</b></div>
     </div>
-    <div class="mx-card">
+    <div class="mx-card" data-voll>
       <h2>Fernbedienung</h2>
       <div class="mx-fb">
         <button id="mx-b-l" data-cmd="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>Links</button>
@@ -600,37 +601,37 @@ html{scroll-behavior:smooth}
       <div class="mx-row"><label for="mx-nur_fahrt">Zeit läuft nur während der Fahrt</label>
         <span class="mx-sw"><input type="checkbox" id="mx-nur_fahrt" data-k="nur_fahrt"><i></i></span>
         <p>An der Ampel wird die Blinkzeit angehalten.</p></div>
-      <div class="mx-row"><label for="mx-hupe_nach">Hupe als letzte Warnung</label><output id="mx-o-hupe_nach"></output>
+      <div class="mx-row" data-voll><label for="mx-hupe_nach">Hupe als letzte Warnung</label><output id="mx-o-hupe_nach"></output>
         <input type="range" id="mx-hupe_nach" data-k="hupe_nach" min="0" max="120" step="5"><p>Ein kurzer Hupton. Im Straßenverkehr auf „aus“ lassen.</p></div>
-      <div class="mx-row"><label for="mx-enten">Alle meine Entchen</label>
+      <div class="mx-row" data-voll><label for="mx-enten">Alle meine Entchen</label>
         <span class="mx-sw"><input type="checkbox" id="mx-enten" data-k="enten"><i></i></span>
         <p>Nach jeder dritten Kurve hupt die Box den Rhythmus des Lieds. Eine Hupe hat nur einen Ton, die Melodie fehlt also. Nur abseits der Straße.</p>
         <button class="mx-btn" data-cmd="enten" type="button" style="margin-top:8px">Jetzt probehupen</button></div>
     </div>
     <div class="mx-card">
-      <h2>Automatisch abschalten</h2>
-      <div class="mx-row"><label for="mx-t_aus">Spätestens nach</label><output id="mx-o-t_aus"></output>
+      <h2 data-m="Nach Kurve und Spurwechsel erinnern">Automatisch abschalten</h2>
+      <div class="mx-row" data-voll><label for="mx-t_aus">Spätestens nach</label><output id="mx-o-t_aus"></output>
         <input type="range" id="mx-t_aus" data-k="t_aus" min="0" max="120" step="5"></div>
-      <div class="mx-row"><label for="mx-n_aus">… oder nach Blinkvorgängen</label><output id="mx-o-n_aus"></output>
+      <div class="mx-row" data-voll><label for="mx-n_aus">… oder nach Blinkvorgängen</label><output id="mx-o-n_aus"></output>
         <input type="range" id="mx-n_aus" data-k="n_aus" min="0" max="200" step="5"></div>
-      <div class="mx-row"><label for="mx-kurve">Nach der Kurve abschalten</label>
+      <div class="mx-row"><label for="mx-kurve" data-m="Nach der Kurve erinnern">Nach der Kurve abschalten</label>
         <span class="mx-sw"><input type="checkbox" id="mx-kurve" data-k="kurve"><i></i></span>
         <p>Der Lagesensor erkennt Abbiegen und wieder Geradeausfahren.</p></div>
       <div class="mx-row"><label for="mx-winkel">Kurve zählt ab</label><output id="mx-o-winkel"></output>
         <input type="range" id="mx-winkel" data-k="winkel" min="20" max="90" step="5"><p>Richtungsänderung in Blinkrichtung.</p></div>
-      <div class="mx-row"><label for="mx-spur">Nach dem Spurwechsel abschalten</label>
+      <div class="mx-row"><label for="mx-spur" data-m="Nach dem Spurwechsel erinnern">Nach dem Spurwechsel abschalten</label>
         <span class="mx-sw"><input type="checkbox" id="mx-spur" data-k="spur"><i></i></span></div>
-      <div class="mx-row"><label for="mx-beschl">Beim Beschleunigen schneller abschalten</label>
+      <div class="mx-row"><label for="mx-beschl" data-m="Beim Beschleunigen schneller erinnern">Beim Beschleunigen schneller abschalten</label>
         <span class="mx-sw"><input type="checkbox" id="mx-beschl" data-k="beschl"><i></i></span>
-        <p>Gas geben nach der Kurve beendet das Blinken sofort.</p></div>
-      <div class="mx-row"><label for="mx-schraeg">Abschalten nach Schräglage</label>
+        <p data-m="Gas geben nach der Kurve löst den Piepser sofort aus.">Gas geben nach der Kurve beendet das Blinken sofort.</p></div>
+      <div class="mx-row"><label for="mx-schraeg" data-m="Erinnern nach Schräglage">Abschalten nach Schräglage</label>
         <span class="mx-sw"><input type="checkbox" id="mx-schraeg" data-k="schraeg"><i></i></span>
-        <p>In Blinkrichtung in die Kurve legen (ab 15°) und wieder aufrichten schaltet ab, auch ohne große Richtungsänderung.</p></div>
-      <div class="mx-row"><label for="mx-notbrems">Warnblinker bei Notbremsung</label>
+        <p data-m="In Blinkrichtung in die Kurve legen (ab 15°) und wieder aufrichten: Blinkt es danach noch, piepst die Box, auch ohne große Richtungsänderung.">In Blinkrichtung in die Kurve legen (ab 15°) und wieder aufrichten schaltet ab, auch ohne große Richtungsänderung.</p></div>
+      <div class="mx-row" data-voll><label for="mx-notbrems">Warnblinker bei Notbremsung</label>
         <span class="mx-sw"><input type="checkbox" id="mx-notbrems" data-k="notbrems"><i></i></span>
         <p>Starkes Bremsen schaltet den Warnblinker ein: erst schnell, dann normal bis zur Weiterfahrt.</p></div>
     </div>
-    <div class="mx-card">
+    <div class="mx-card" data-voll>
       <h2>Blinken</h2>
       <div class="mx-row"><label for="mx-hz">Blinkfrequenz</label><output id="mx-o-hz"></output>
         <input type="range" id="mx-hz" data-k="hz" min="1" max="2" step="0.1"><p>Zulässig sind 60 bis 120 Blinkzeichen pro Minute.</p></div>
@@ -646,8 +647,8 @@ html{scroll-behavior:smooth}
       <p class="mx-note">Motorrad gerade aufrichten, Motor aus, dann tippen. Die Box merkt sich „unten“ und „geradeaus“.</p>
     </div>
     <div class="mx-card">
-      <h2>Ausgänge prüfen</h2>
-      <button class="mx-btn" data-cmd="test">Links · Rechts · Piepser nacheinander</button>
+      <h2 data-m="Piepser prüfen">Ausgänge prüfen</h2>
+      <button class="mx-btn" data-cmd="test" data-m="Piepser kurz ansteuern">Links · Rechts · Piepser nacheinander</button>
     </div>
     <div class="mx-card">
       <h2>Gerät</h2>
@@ -655,9 +656,9 @@ html{scroll-behavior:smooth}
         <dt>WLAN</dt><dd id="mx-g-wlan">Maxi-Blinker</dd>
         <dt>Adresse</dt><dd>192.168.4.1</dd>
         <dt>Firmware</dt><dd id="mx-g-fw">–</dd>
-        <dt>Blinkerschalter</dt><dd id="mx-g-sch">–</dd>
-        <dt>Lampenstrom</dt><dd id="mx-g-il">–</dd>
-        <dt>Letztes Abschalten</dt><dd id="mx-g-grund">–</dd>
+        <dt data-m="Blinkerleitung">Blinkerschalter</dt><dd id="mx-g-sch">–</dd>
+        <dt data-voll>Lampenstrom</dt><dd id="mx-g-il" data-voll>–</dd>
+        <dt data-m="Letzte Erinnerung">Letztes Abschalten</dt><dd id="mx-g-grund">–</dd>
       </dl>
       <button class="mx-btn" data-cmd="werk" style="margin-top:12px">Werkseinstellungen laden</button>
     </div>
@@ -702,8 +703,11 @@ html{scroll-behavior:smooth}
     });
     root.querySelectorAll('.mx-seg').forEach(s => s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === +cfg[s.dataset.k])));
     $('mx-modus-t').textContent = +cfg.modus === 1 ? 'Die Box sitzt in der Leitung, taktet die Blinker selbst und schaltet sie ab, auch wenn der Schalter noch eingerastet ist.'
-      : +cfg.modus === 2 ? 'Die Box hängt nur parallel an den Blinkerleitungen und unterbricht nichts. Sie piepst, wenn du vergisst abzuschalten. L OUT und R OUT bleiben frei.'
+      : +cfg.modus === 2 ? 'Die Box hängt nur parallel an den Blinkerleitungen und unterbricht nichts. Sie piepst, wenn du vergisst abzuschalten, und schaltet selbst nichts.'
       : 'Die Box sitzt in der Leitung, lässt die Blinker aber, wie sie sind. Sie piepst nur, wenn du vergisst abzuschalten.';
+    const mith = +cfg.modus === 2;                                                  // nur mithören: Texte und sichtbare Punkte anpassen
+    root.classList.toggle('mx-mith', mith);
+    root.querySelectorAll('[data-m]').forEach(el => { if (el.dataset.v0 == null) el.dataset.v0 = el.textContent; el.textContent = mith ? el.dataset.m : el.dataset.v0; });
     const auto = +cfg.modus === 1;
     ['t_aus', 'n_aus', 'kurve', 'winkel', 'spur', 'beschl'].forEach(k => { const r = $('mx-' + k).closest('.mx-row'); r.style.opacity = auto || k === 'kurve' || k === 'winkel' || k === 'spur' ? 1 : .45; });
   }
@@ -781,7 +785,7 @@ html{scroll-behavior:smooth}
 <script>
 // Maxi-Blinker Steuerlogik – JavaScript-Zwilling von firmware/src/logik.h (gleiche Namen, gleiche Regeln).
 // Wird in der Simulation als "Gerät" verwendet und von test_logik.js geprüft.
-const MAXI_WERK = {modus: 1, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1, n_erin: 0, n_aus: 0, enten: 0};
+const MAXI_WERK = {modus: 2, t_erin: 15, piep: 1, nur_fahrt: 1, hupe_nach: 0, t_aus: 60, kurve: 1, winkel: 40, schraeg: 1, spur: 1, beschl: 1, hz: 1.5, komfort: 3, notbrems: 1, n_erin: 0, n_aus: 0, enten: 0};
 // Hup-Rhythmus von „Alle meine Entchen“ (eine Hupe hat nur einen Ton): [an s, Pause s]
 const MAXI_ENTEN = [[.2, .12], [.2, .12], [.2, .12], [.2, .12], [.5, .14], [.5, .3], [.2, .12], [.2, .12], [.2, .12], [.2, .12], [.9, 0]];
 
@@ -1826,70 +1830,74 @@ const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1",
   // Renault Twingo von hinten, zuckelt auf der rechten Spur
   function zeichneTwingo(mx, yy, hw) {
     const d0 = 1 - 1 / (1 + twingo.z * .5), k = hw(d0) / 310;
-    g.save(); g.translate(mx(d0) + hw(d0) * .484, yy(d0)); g.scale(k, k);
-    // Seitenfläche läuft nach vorne links weg: t = Tiefe (0 Heck … 1,3 Bug)
-    const S = (t, y) => [-98 - 64 * t, y * (1 - .2 * t) - 9 * t];
-    const weg = (pkt, zu) => { g.beginPath(); pkt.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (zu !== 0) g.closePath(); };
-    const rad = (t, r) => { const p = S(t, -22), f = 1 - .2 * t;                       // Rad von schräg hinten
-      g.fillStyle = '#0a0c0f'; g.beginPath(); g.ellipse(p[0], p[1], r * .62 * f, r * f, 0, 0, 7); g.fill();
-      g.fillStyle = '#aab4bd'; g.beginPath(); g.ellipse(p[0] - 1.5 * f, p[1], r * .36 * f, r * .6 * f, 0, 0, 7); g.fill();
-      g.fillStyle = '#39424c'; g.beginPath(); g.ellipse(p[0] - 1.5 * f, p[1], r * .13 * f, r * .22 * f, 0, 0, 7); g.fill(); };
-    const sch = g.createRadialGradient(-30, 2, 10, -30, 2, 150); sch.addColorStop(0, 'rgba(0,0,0,.42)'); sch.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = sch; g.beginPath(); g.ellipse(-30, 2, 150, 16, 0, 0, 7); g.fill();     // Schatten
-    g.fillStyle = '#0b0d10'; rr(62, -44, 30, 46, 9);                                 // Hinterrad rechts
-    g.fillStyle = '#14181d'; weg([S(0, -30), S(1.3, -30), S(1.3, -8), S(0, -8)]); g.fill();   // Unterboden seitlich
-    // Seite
-    const seite = g.createLinearGradient(-180, -200, -98, -40); seite.addColorStop(0, '#3fae96'); seite.addColorStop(.5, '#2f957f'); seite.addColorStop(1, '#1f7564');
-    g.fillStyle = seite;
-    weg([S(0, -40), S(0, -106), S(.03, -134), S(.1, -184), S(.2, -201), S(.7, -203), S(1.0, -138), S(1.28, -122), S(1.33, -96), S(1.32, -40)]); g.fill();
-    g.fillStyle = '#1b262d'; weg([S(.13, -138), S(.17, -182), S(.24, -192), S(.68, -194), S(.93, -140)]); g.fill();      // Seitenfenster
-    g.fillStyle = 'rgba(190,225,245,.2)'; weg([S(.2, -142), S(.24, -186), S(.4, -188), S(.34, -142)]); g.fill();
-    g.strokeStyle = '#2f957f'; g.lineWidth = 5; weg([S(.55, -193), S(.57, -139)], 0); g.stroke();                            // B-Säule
-    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1.6; weg([S(.57, -139), S(.58, -52)], 0); g.stroke(); weg([S(.96, -138), S(.98, -60)], 0); g.stroke();   // Türfugen
-    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 2; weg([S(.04, -128), S(1.26, -118)], 0); g.stroke();              // Lichtkante
-    g.fillStyle = '#15191e'; [[.5, -112], [.9, -110]].forEach(q => { const p = S(q[0], q[1]); rr(p[0] - 5, p[1] - 2, 9, 4, 2); });   // Türgriffe
-    g.fillStyle = '#10141a'; [.16, 1.1].forEach(t => { const p = S(t, -24), f = 1 - .2 * t; g.beginPath(); g.ellipse(p[0], p[1], 20 * f, 30 * f, 0, Math.PI, 0); g.fill(); });   // Radhäuser
-    rad(1.1, 24); rad(.16, 25);
-    g.fillStyle = '#2f957f'; { const p = S(.99, -146); g.beginPath(); g.ellipse(p[0] - 7, p[1], 9, 6, -.2, 0, 7); g.fill(); }  // Außenspiegel
-    g.fillStyle = '#ffd98a'; { const p = S(1.3, -112); rr(p[0] - 3, p[1], 7, 12, 3); }                                        // Scheinwerfer blitzt vor
-    g.fillStyle = '#2b333c'; weg([S(0, -62), S(1.33, -62), S(1.33, -38), S(0, -38)]); g.fill();                               // Schweller, Stoßfänger seitlich
+    g.save(); g.translate(mx(d0) + hw(d0) * .484, yy(d0)); g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
+    // Seite läuft nach vorne links weg (t = 0 Heck … 1 Bug), Fluchtpunkt auf Dachhöhe
+    const S = (t, y) => [-100 + 24 * Math.max(0, Math.min(1, (-y - 132) / 70)) - 116 * t, -204 + (y + 204) * (1 - .15 * t)];   // oben eingezogen wie das Heck
+    const pfad = pk => { g.beginPath(); pk.forEach((p, i) => { const q = S(p[0], p[1]); if (!i) g.moveTo(q[0], q[1]); else if (p[2] != null) { const c = S(p[2], p[3]); g.quadraticCurveTo(c[0], c[1], q[0], q[1]); } else g.lineTo(q[0], q[1]); }); };
+    const KANTE = '#1c6b5c';
+    const sch = g.createRadialGradient(-40, 0, 20, -40, 0, 190); sch.addColorStop(0, 'rgba(0,0,0,.4)'); sch.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sch; g.beginPath(); g.ellipse(-40, 0, 190, 15, 0, 0, 7); g.fill();
+    // Räder der abgewandten Seite und Unterboden
+    g.fillStyle = '#0b0d10'; rr(62, -44, 30, 46, 9);
+    g.fillStyle = '#12161b'; pfad([[0, -34], [1, -34], [1, -14], [0, -12]]); g.closePath(); g.fill();
+    // Seitenwand: eine weiche Form, Haube und Frontscheibe in einer Linie
+    const seite = g.createLinearGradient(0, -205, 0, -40); seite.addColorStop(0, '#8fe3cf'); seite.addColorStop(.45, '#5fcab1'); seite.addColorStop(1, '#3fa790');
+    pfad([[0, -40], [0, -150], [.04, -204, 0, -200], [.5, -206], [.6, -200, .56, -206], [.9, -130], [1, -100, .99, -122], [1, -40]]); g.closePath();
+    g.fillStyle = seite; g.fill(); g.strokeStyle = KANTE; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#8fe3cf'; g.beginPath(); g.moveTo(-101, -112); g.lineTo(-78, -205); g.lineTo(-44, -205); g.lineTo(-60, -112); g.closePath(); g.fill();   // Übergang zum Heck
+    // Seitenscheiben
+    const sglas = g.createLinearGradient(0, -196, 0, -136); sglas.addColorStop(0, '#22323c'); sglas.addColorStop(1, '#48626f');
+    g.fillStyle = sglas; pfad([[.07, -140], [.07, -186], [.11, -196, .07, -196], [.5, -197], [.58, -192, .55, -197], [.83, -140]]); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(210,238,252,.22)'; pfad([[.14, -144], [.17, -190], [.25, -191], [.22, -144]]); g.closePath(); g.fill();
+    g.strokeStyle = '#5fcab1'; g.lineWidth = 6; pfad([[.36, -197], [.37, -140]]); g.stroke();                     // B-Säule
+    g.strokeStyle = 'rgba(20,80,68,.55)'; g.lineWidth = 1.6; pfad([[.37, -138], [.38, -58]]); g.stroke(); pfad([[.8, -134], [.78, -58]]); g.stroke(); pfad([[.05, -138], [.86, -138]]); g.stroke();   // Türfuge, Brüstung
+    g.fillStyle = '#1c2228'; { const p = S(.44, -122); rr(p[0] - 6, p[1] - 2.5, 12, 5, 2.5); }                     // Türgriff
+    g.fillStyle = '#4c5863'; pfad([[0, -88], [1, -88], [1, -78], [0, -76]]); g.closePath(); g.fill();           // Stoßleiste
+    g.fillStyle = '#3a444e'; pfad([[0, -56], [1, -58], [1.02, -34], [0, -32]]); g.closePath(); g.fill();        // Schweller und Stoßfänger vorn
+    g.fillStyle = '#ffe9a8'; pfad([[.97, -112], [1, -108], [1, -92], [.96, -94]]); g.closePath(); g.fill();   // Scheinwerfer
+    // Räder: Radhaus, Reifen, Radkappe
+    [[.17, 27], [.82, 27]].forEach(r => { const p = S(r[0], -24), f = 1 - .15 * r[0], rx = r[1] * .8 * f, ry = r[1] * f;
+      g.fillStyle = '#0d1014'; g.beginPath(); g.ellipse(p[0], p[1] - 3 * f, rx + 5 * f, ry + 6 * f, 0, Math.PI, 0); g.fill();
+      g.fillStyle = '#15191e'; g.beginPath(); g.ellipse(p[0], p[1], rx, ry, 0, 0, 7); g.fill();
+      g.fillStyle = '#cfd6dc'; g.beginPath(); g.ellipse(p[0] - 1.5 * f, p[1], rx * .62, ry * .62, 0, 0, 7); g.fill();
+      g.fillStyle = '#8b96a0'; g.beginPath(); g.ellipse(p[0] - 1.5 * f, p[1], rx * .2, ry * .2, 0, 0, 7); g.fill();
+      g.strokeStyle = '#8b96a0'; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(p[0] - 1.5 * f, p[1]); g.lineTo(p[0] - 1.5 * f + Math.cos(a) * rx * .58, p[1] + Math.sin(a) * ry * .58); g.stroke(); } });
+    { const p = S(.84, -146); g.fillStyle = '#3fa790'; g.strokeStyle = KANTE; g.lineWidth = 1.5; g.beginPath(); g.ellipse(p[0] - 6, p[1] + 2, 8, 5.5, -.15, 0, 7); g.fill(); g.stroke(); }   // Außenspiegel
     // Heck
-    g.fillStyle = '#0b0d10'; rr(-92, -44, 30, 46, 9);
-    g.fillStyle = '#1a1e24'; rr(-70, -30, 140, 22, 4);
-    const lack = g.createLinearGradient(-100, -200, 100, -40); lack.addColorStop(0, '#9ae6d2'); lack.addColorStop(.35, '#62cdb4'); lack.addColorStop(.75, '#42b199'); lack.addColorStop(1, '#2c917c');
-    g.fillStyle = lack; g.beginPath();
-    g.moveTo(-98, -44); g.lineTo(-100, -104); g.quadraticCurveTo(-98, -124, -86, -134); g.lineTo(-74, -182); g.quadraticCurveTo(-68, -200, -46, -202);
-    g.lineTo(46, -202); g.quadraticCurveTo(68, -200, 74, -182); g.lineTo(86, -134); g.quadraticCurveTo(98, -124, 100, -104); g.lineTo(98, -44); g.closePath(); g.fill();
-    const rund = g.createLinearGradient(-100, 0, 100, 0); rund.addColorStop(0, 'rgba(0,0,0,.2)'); rund.addColorStop(.16, 'rgba(0,0,0,0)'); rund.addColorStop(.8, 'rgba(0,0,0,0)'); rund.addColorStop(1, 'rgba(0,0,0,.26)');
-    g.fillStyle = rund; g.fill();                                                    // Wölbung zu den Kanten
-    g.fillStyle = '#1f7f6c'; g.beginPath(); g.moveTo(-66, -198); g.quadraticCurveTo(0, -212, 66, -198); g.lineTo(60, -191); g.lineTo(-60, -191); g.closePath(); g.fill();   // Dachspoiler
-    g.fillStyle = '#e23a30'; rr(-16, -196, 32, 4, 2);                                // dritte Bremsleuchte
-    const glas = g.createLinearGradient(0, -190, 0, -134); glas.addColorStop(0, '#16222a'); glas.addColorStop(1, '#3b5361');
+    g.fillStyle = '#14181d'; rr(-66, -42, 132, 22, 4);
+    const lack = g.createLinearGradient(0, -204, 0, -44); lack.addColorStop(0, '#a6ecdb'); lack.addColorStop(.3, '#74d6bf'); lack.addColorStop(1, '#49b39b');
+    g.beginPath();
+    g.moveTo(-98, -44); g.lineTo(-100, -108); g.quadraticCurveTo(-99, -128, -90, -146); g.lineTo(-78, -184); g.quadraticCurveTo(-72, -203, -50, -204);
+    g.lineTo(50, -204); g.quadraticCurveTo(72, -203, 78, -184); g.lineTo(90, -146); g.quadraticCurveTo(99, -128, 100, -108); g.lineTo(98, -44); g.closePath();
+    g.fillStyle = lack; g.fill();
+    const rund = g.createLinearGradient(-100, 0, 100, 0); rund.addColorStop(0, 'rgba(255,255,255,.16)'); rund.addColorStop(.12, 'rgba(255,255,255,0)'); rund.addColorStop(.78, 'rgba(0,0,0,0)'); rund.addColorStop(1, 'rgba(0,40,30,.28)');
+    g.fillStyle = rund; g.fill(); g.strokeStyle = KANTE; g.lineWidth = 2; g.stroke();
+    const glas = g.createLinearGradient(0, -192, 0, -138); glas.addColorStop(0, '#1b2931'); glas.addColorStop(1, '#4a6573');
     g.fillStyle = glas; g.beginPath();                                               // Heckscheibe
-    g.moveTo(-70, -136); g.lineTo(-61, -180); g.quadraticCurveTo(-58, -190, -46, -190); g.lineTo(46, -190); g.quadraticCurveTo(58, -190, 61, -180); g.lineTo(70, -136); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(200,232,250,.2)'; g.beginPath(); g.moveTo(-62, -140); g.lineTo(-55, -158); g.lineTo(4, -158); g.lineTo(-14, -140); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(200,232,250,.1)'; g.beginPath(); g.moveTo(22, -140); g.lineTo(38, -158); g.lineTo(50, -158); g.lineTo(36, -140); g.closePath(); g.fill();
+    g.moveTo(-76, -140); g.lineTo(-66, -180); g.quadraticCurveTo(-62, -192, -48, -192); g.lineTo(48, -192); g.quadraticCurveTo(62, -192, 66, -180); g.lineTo(76, -140); g.quadraticCurveTo(0, -134, -76, -140); g.closePath(); g.fill();
+    g.strokeStyle = '#123f37'; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = 'rgba(210,238,252,.2)'; g.beginPath(); g.moveTo(-66, -144); g.lineTo(-59, -160); g.lineTo(-6, -160); g.lineTo(-22, -142); g.closePath(); g.fill();
     g.font = '800 17px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';     // Schriftzug frei auf der Scheibe
-    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText('MEI TWINGALE', 1, -173); g.fillStyle = '#ffffff'; g.fillText('MEI TWINGALE', 0, -174);
-    g.strokeStyle = '#0c1014'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-6, -138); g.lineTo(34, -150); g.stroke();   // Heckwischer
-    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-88, -130); g.lineTo(88, -130); g.moveTo(-84, -66); g.lineTo(84, -66); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-86, -128); g.lineTo(60, -128); g.stroke();
-    [-1, 1].forEach(sd => {                                                         // Rückleuchten mit Glanz
-      const rl = g.createLinearGradient(0, -124, 0, -80); rl.addColorStop(0, '#f0483c'); rl.addColorStop(1, '#8f1712');
-      g.fillStyle = rl; rr(sd * 84 - 11, -124, 22, 44, 7);
-      g.fillStyle = '#ffab2e'; rr(sd * 84 - 8, -120, 16, 11, 4);
-      g.fillStyle = 'rgba(255,255,255,.8)'; rr(sd * 84 - 8, -92, 16, 8, 3);
-      g.fillStyle = 'rgba(255,255,255,.35)'; rr(sd * 84 - 8, -106, 5, 11, 2);
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillText('MEI TWINGALE', 1, -175); g.fillStyle = '#ffffff'; g.fillText('MEI TWINGALE', 0, -176);
+    g.strokeStyle = '#0c1014'; g.lineWidth = 3; g.beginPath(); g.moveTo(-4, -140); g.lineTo(36, -152); g.stroke();   // Heckwischer
+    g.fillStyle = '#e23a30'; rr(-15, -200, 30, 4, 2);                                // dritte Bremsleuchte
+    g.strokeStyle = 'rgba(20,80,68,.5)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-84, -74); g.lineTo(84, -74); g.stroke();   // Klappenfuge
+    [-1, 1].forEach(sd => {                                                         // Rückleuchten: hoch, außen rund
+      const rl = g.createLinearGradient(0, -132, 0, -82); rl.addColorStop(0, '#ff5a4a'); rl.addColorStop(1, '#a51d16');
+      g.fillStyle = rl; g.beginPath(); g.moveTo(sd * 70, -132); g.lineTo(sd * 92, -132); g.quadraticCurveTo(sd * 100, -108, sd * 97, -82); g.lineTo(sd * 72, -82); g.quadraticCurveTo(sd * 66, -108, sd * 70, -132); g.closePath(); g.fill();
+      g.strokeStyle = '#6f120e'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#ffb537'; rr(sd * 83 - 9, -127, 18, 11, 4);
+      g.fillStyle = 'rgba(255,255,255,.85)'; rr(sd * 84 - 9, -96, 18, 9, 3);
+      g.fillStyle = 'rgba(255,255,255,.35)'; rr(sd * 83 - 8, -113, 5, 13, 2);
     });
-    g.fillStyle = '#e9eef2'; g.beginPath(); g.arc(0, -116, 8, 0, 7); g.fill();       // Markenzeichen
-    g.fillStyle = '#4fbfa6'; g.beginPath(); g.moveTo(0, -122); g.lineTo(4, -116); g.lineTo(0, -110); g.lineTo(-4, -116); g.closePath(); g.fill();
+    g.fillStyle = '#e9eef2'; g.beginPath(); g.arc(0, -120, 9, 0, 7); g.fill();       // Markenzeichen
+    g.fillStyle = '#49b39b'; g.beginPath(); g.moveTo(0, -127); g.lineTo(4.5, -120); g.lineTo(0, -113); g.lineTo(-4.5, -120); g.closePath(); g.fill();
     g.fillStyle = '#f1f4f7'; rr(-40, -104, 80, 22, 3);                              // Kennzeichen
     g.strokeStyle = '#10141a'; g.lineWidth = 1.2; g.strokeRect(-38.5, -102.5, 77, 19);
     g.fillStyle = '#10141a'; g.font = '600 14px "Saira Semi Condensed",sans-serif'; g.textBaseline = 'alphabetic'; g.fillText('FE MAXI 1', 0, -88);
-    const stf = g.createLinearGradient(0, -66, 0, -40); stf.addColorStop(0, '#4a5560'); stf.addColorStop(1, '#262d35');
-    g.fillStyle = stf; rr(-102, -66, 204, 26, 9);                                   // Stoßfänger
-    g.fillStyle = 'rgba(255,255,255,.14)'; rr(-94, -64, 188, 3, 2);
-    g.fillStyle = '#c0392f'; rr(-86, -56, 16, 6, 3); rr(70, -56, 16, 6, 3);         // Rückstrahler
+    const stf = g.createLinearGradient(0, -68, 0, -40); stf.addColorStop(0, '#55616c'); stf.addColorStop(1, '#2b333b');
+    g.fillStyle = stf; rr(-103, -68, 206, 28, 11);                                  // Stoßfänger
+    g.fillStyle = 'rgba(255,255,255,.16)'; rr(-94, -65, 188, 3, 2);
     g.fillStyle = '#7b8792'; rr(46, -40, 16, 6, 3);                                 // Auspuff
     g.restore();
   }
