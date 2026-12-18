@@ -2025,7 +2025,17 @@ const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1",
     });
     led(-124, -231, 13, 8, motLampe(1), 0); led(124, -231, 13, 8, motLampe(2), 0);
     // Arme
+    const maxiGruss = gegen && gegen.z < 7 && gegen.z > -.3;                             // Maxi grüßt zurück: linke Hand tief, zwei Finger
     [-1, 1].forEach(sd => {
+      if (sd < 0 && maxiGruss) {
+        g.lineCap = 'round';
+        g.strokeStyle = '#27303b'; g.lineWidth = 24; g.beginPath(); g.moveTo(-50, -268); g.lineTo(-90, -236); g.stroke();
+        g.strokeStyle = '#2c3642'; g.lineWidth = 19; g.beginPath(); g.moveTo(-90, -236); g.lineTo(-132, -204); g.stroke();
+        g.fillStyle = '#39424e'; g.beginPath(); g.ellipse(-90, -236, 9, 11, -.7, 0, 7); g.fill();
+        g.fillStyle = '#11151a'; g.beginPath(); g.arc(-136, -200, 11, 0, 7); g.fill();
+        g.strokeStyle = '#11151a'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-141, -194); g.lineTo(-158, -180); g.moveTo(-136, -191); g.lineTo(-147, -171); g.stroke();
+        return;
+      }
       g.strokeStyle = '#27303b'; g.lineWidth = 24; g.beginPath(); g.moveTo(sd * 50, -268); g.lineTo(sd * 80, -246); g.stroke();
       g.strokeStyle = '#2c3642'; g.lineWidth = 20; g.beginPath(); g.moveTo(sd * 80, -246); g.lineTo(sd * 102, -232); g.stroke();
       g.fillStyle = '#39424e'; g.beginPath(); g.ellipse(sd * 80, -246, 9, 11, sd * .7, 0, 7); g.fill();                               // Ellbogenprotektor
