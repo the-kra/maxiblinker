@@ -1651,51 +1651,93 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
       g.strokeStyle = 'rgba(255,255,255,' + Math.min(.4, (W.v - 14) / 60) + ')'; g.lineWidth = 2;
       for (let i = 0; i < 10; i++) { const a = (i * 137.5) % 360 * Math.PI / 180, f = ((W.weg / 9 + i * .37) % 1), r0 = 120 + f * 420, r1 = r0 + 30 + W.v * 2.2; g.beginPath(); g.moveTo(CW / 2 + Math.cos(a) * r0, HOR + Math.sin(a) * r0 * .55); g.lineTo(CW / 2 + Math.cos(a) * r1, HOR + Math.sin(a) * r1 * .55); g.stroke(); }
     }
-    // Motorrad von hinten, kippt um den Aufstandspunkt
+    // Modernes Motorrad von hinten mit Fahrer, kippt um den Aufstandspunkt
+    const led = (x, y, w, h, an, rot) => {                                         // schmale LED-Leuchte
+      g.save(); g.translate(x, y); if (rot) g.rotate(rot);
+      if (an) { g.shadowColor = '#ffab1a'; g.shadowBlur = 34; g.fillStyle = '#ffc64f'; } else g.fillStyle = '#6a5324';
+      rr(-w / 2, -h / 2, w, h, h / 2);
+      if (an) { g.shadowBlur = 60; g.globalAlpha = .6; rr(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, h / 2 + 3); }
+      g.restore();
+    };
+    const LACK = '#f26a1b', LACK2 = '#c44d0c';
     g.save(); g.translate(CW / 2, CH - 26); g.rotate(-W.lean * Math.PI / 180);
-    g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(0, 4, 74, 10, 0, 0, 7); g.fill();
-    g.fillStyle = '#0c0e11'; rr(-19, -104, 38, 106, 15);                           // Hinterreifen
-    g.fillStyle = '#1a1f26'; rr(-5, -98, 10, 92, 4);
-    g.strokeStyle = '#2b323c'; g.lineWidth = 7; g.lineCap = 'round';               // Lenker mit Spiegeln
-    g.beginPath(); g.moveTo(-104, -236); g.lineTo(104, -236); g.stroke();
-    g.fillStyle = '#2b323c'; rr(-128, -268, 34, 20, 6); rr(94, -268, 34, 20, 6);
-    g.lineWidth = 6; g.beginPath(); g.moveTo(-112, -250); g.lineTo(-100, -236); g.moveTo(112, -250); g.lineTo(100, -236); g.stroke();
-    lampe(-112, -222, 8, L.z.lampL); lampe(112, -222, 8, L.z.lampR);               // vordere Blinker
-    const jacke = g.createLinearGradient(0, -290, 0, -150);                        // Fahrer: Jacke mit Schulterpartie
-    jacke.addColorStop(0, '#3a4757'); jacke.addColorStop(1, '#222a35');
-    g.strokeStyle = '#303b49'; g.lineWidth = 21; g.beginPath(); g.moveTo(-54, -258); g.lineTo(-92, -236); g.moveTo(54, -258); g.lineTo(92, -236); g.stroke();
-    g.fillStyle = '#1b2129'; g.beginPath(); g.arc(-96, -236, 9, 0, 7); g.arc(96, -236, 9, 0, 7); g.fill();     // Handschuhe
+    g.fillStyle = 'rgba(0,0,0,.36)'; g.beginPath(); g.ellipse(0, 4, 92, 11, 0, 0, 7); g.fill();
+    // Auspuff rechts
+    const esd = g.createLinearGradient(34, 0, 66, 0); esd.addColorStop(0, '#6d7783'); esd.addColorStop(.45, '#d5dbe2'); esd.addColorStop(1, '#59626d');
+    g.save(); g.translate(50, -84); g.rotate(-.1); g.fillStyle = esd; rr(-14, -34, 28, 66, 12); g.fillStyle = '#14181d'; g.beginPath(); g.ellipse(0, 30, 10, 5, 0, 0, 7); g.fill(); g.fillStyle = '#2a3038'; rr(-14, -34, 28, 9, 4); g.restore();
+    // Hinterrad: breiter Reifen mit Profil
+    const reif = g.createLinearGradient(-26, 0, 26, 0); reif.addColorStop(0, '#050608'); reif.addColorStop(.5, '#22272e'); reif.addColorStop(1, '#050608');
+    g.fillStyle = reif; rr(-26, -116, 52, 118, 22);
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2;
+    for (let k = 0; k < 7; k++) { const y = -104 + k * 15 + ((W.weg * 9) % 15); if (y > -6) continue; g.beginPath(); g.moveTo(-17, y); g.lineTo(-4, y + 7); g.moveTo(17, y); g.lineTo(4, y + 7); g.stroke(); }
+    // Schwinge und Kennzeichenträger
+    g.fillStyle = '#1b2027'; rr(-34, -76, 10, 46, 4);
+    g.strokeStyle = '#1b2027'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -142); g.lineTo(0, -122); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.moveTo(-30, -117); g.lineTo(-58, -124); g.moveTo(30, -117); g.lineTo(58, -124); g.stroke();
+    led(-70, -127, 26, 8, L.z.lampL, .22); led(70, -127, 26, 8, L.z.lampR, -.22);   // hintere Blinker
+    g.fillStyle = '#f1f4f7'; rr(-31, -124, 62, 30, 3);
+    g.strokeStyle = '#10141a'; g.lineWidth = 1.5; g.strokeRect(-29.5, -122.5, 59, 27);
+    g.fillStyle = '#10141a'; g.font = '600 13px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('FE-MAXI 1', 0, -104);
+    // Beine: Knie außen, Stiefel auf den Rasten
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    [-1, 1].forEach(sd => {
+      g.strokeStyle = '#1d232b'; g.lineWidth = 27; g.beginPath(); g.moveTo(sd * 24, -176); g.lineTo(sd * 62, -138); g.stroke();      // Oberschenkel
+      g.strokeStyle = '#232a33'; g.lineWidth = 22; g.beginPath(); g.moveTo(sd * 62, -138); g.lineTo(sd * 52, -86); g.stroke();       // Unterschenkel
+      g.fillStyle = '#39424e'; g.beginPath(); g.ellipse(sd * 64, -140, 10, 13, sd * .5, 0, 7); g.fill();                              // Knieschleifer
+      g.fillStyle = '#0e1115'; rr(sd * 52 - 12, -92, 24, 34, 7);                                                                     // Stiefel
+      g.fillStyle = '#3a424d'; rr(sd * 52 - 15, -64, 30, 5, 2);                                                                      // Fußraste
+    });
+    // Heck: schlank und spitz, mit LED-Rücklicht
+    const heck = g.createLinearGradient(0, -196, 0, -140); heck.addColorStop(0, LACK); heck.addColorStop(1, LACK2);
+    g.fillStyle = heck; g.beginPath();
+    g.moveTo(-17, -140); g.lineTo(-33, -168); g.quadraticCurveTo(-30, -190, -10, -196); g.lineTo(10, -196); g.quadraticCurveTo(30, -190, 33, -168); g.lineTo(17, -140); g.closePath(); g.fill();
+    g.fillStyle = '#12161c'; g.beginPath(); g.moveTo(-13, -144); g.lineTo(-21, -164); g.lineTo(21, -164); g.lineTo(13, -144); g.closePath(); g.fill();
+    g.save(); g.shadowColor = '#ff2a1f'; g.shadowBlur = W.ax < -0.1 ? 36 : 14; g.fillStyle = W.ax < -0.1 ? '#ff4a3c' : '#b3261d'; rr(-20, -160, 40, 7, 3.5); if (W.ax < -0.1) rr(-13, -150, 26, 4, 2); g.restore();
+    // Tankflanken neben der Hüfte
+    g.fillStyle = LACK2; g.beginPath(); g.moveTo(-36, -196); g.lineTo(-60, -214); g.lineTo(-56, -238); g.lineTo(-34, -226); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(36, -196); g.lineTo(60, -214); g.lineTo(56, -238); g.lineTo(34, -226); g.closePath(); g.fill();
+    // Lenker, Spiegel, vordere Blinker
+    g.strokeStyle = '#20262e'; g.lineWidth = 7; g.beginPath(); g.moveTo(-112, -230); g.lineTo(112, -230); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.moveTo(-98, -232); g.lineTo(-120, -268); g.moveTo(98, -232); g.lineTo(120, -268); g.stroke();
+    [-1, 1].forEach(sd => { g.save(); g.translate(sd * 128, -276); g.rotate(sd * -.18); g.fillStyle = '#1a1f26'; rr(-21, -11, 42, 22, 8); g.fillStyle = '#7fa6c9'; rr(-17, -8, 34, 16, 6); g.fillStyle = 'rgba(255,255,255,.35)'; rr(-14, -6, 14, 5, 2.5); g.restore(); });
+    led(-124, -216, 24, 8, L.z.lampL, -.3); led(124, -216, 24, 8, L.z.lampR, .3);
+    // Arme
+    [-1, 1].forEach(sd => {
+      g.strokeStyle = '#27303b'; g.lineWidth = 24; g.beginPath(); g.moveTo(sd * 50, -268); g.lineTo(sd * 80, -246); g.stroke();
+      g.strokeStyle = '#2c3642'; g.lineWidth = 20; g.beginPath(); g.moveTo(sd * 80, -246); g.lineTo(sd * 102, -232); g.stroke();
+      g.fillStyle = '#39424e'; g.beginPath(); g.ellipse(sd * 80, -246, 9, 11, sd * .7, 0, 7); g.fill();                               // Ellbogenprotektor
+      g.fillStyle = '#11151a'; rr(sd * 104 - 11, -241, 22, 18, 7);                                                                   // Handschuh
+    });
+    // Oberkörper: Lederkombi mit Schultern, Seitenteilen und Höcker
+    const jacke = g.createLinearGradient(-64, 0, 64, 0);
+    jacke.addColorStop(0, '#1c222a'); jacke.addColorStop(.5, '#343f4d'); jacke.addColorStop(1, '#1c222a');
     g.fillStyle = jacke; g.beginPath();
-    g.moveTo(-36, -150); g.lineTo(-60, -252); g.quadraticCurveTo(-58, -276, -34, -280); g.lineTo(34, -280); g.quadraticCurveTo(58, -276, 60, -252); g.lineTo(36, -150); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -274); g.lineTo(0, -156); g.stroke();   // Rückennaht
+    g.moveTo(-33, -170); g.bezierCurveTo(-46, -200, -64, -236, -62, -262); g.quadraticCurveTo(-58, -284, -32, -288); g.lineTo(32, -288); g.quadraticCurveTo(58, -284, 62, -262); g.bezierCurveTo(64, -236, 46, -200, 33, -170); g.quadraticCurveTo(0, -160, -33, -170); g.closePath(); g.fill();
+    g.fillStyle = LACK; g.beginPath(); g.moveTo(-61, -258); g.quadraticCurveTo(-56, -282, -34, -287); g.lineTo(-40, -270); g.quadraticCurveTo(-52, -264, -57, -244); g.closePath(); g.fill();      // Schulterkappen
+    g.beginPath(); g.moveTo(61, -258); g.quadraticCurveTo(56, -282, 34, -287); g.lineTo(40, -270); g.quadraticCurveTo(52, -264, 57, -244); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-26, -284); g.bezierCurveTo(-30, -240, -24, -200, -18, -172); g.moveTo(26, -284); g.bezierCurveTo(30, -240, 24, -200, 18, -172); g.stroke();   // Nähte
+    g.fillStyle = '#12161c'; rr(-36, -182, 72, 12, 6);                                                                                // Gürtelbund
     g.save(); g.fillStyle = '#ffc24d'; g.textAlign = 'center'; g.textBaseline = 'middle';      // Rueckenaufdruck: Liebe, Lachen, Leben
-    g.font = '700 29px "PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+    g.font = '700 27px "PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
     g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3;
-    ['\u7231', '\u7b11', '\u751f'].forEach((c, i) => g.fillText(c, 0, -257 + i * 30));     // von oben nach unten
+    ['爱', '笑', '生'].forEach((c, i) => g.fillText(c, 0, -260 + i * 28));     // von oben nach unten
     g.restore();
-    g.fillStyle = '#1d242d'; rr(-17, -290, 34, 16, 6);                               // Kragen
-    // Helm von hinten: Schale mit Lichtkante, Streifen, Luftauslass, Nackenpolster
+    g.fillStyle = '#161b22'; rr(-18, -298, 36, 16, 7);                               // Kragen
+    // Helm von hinten: Schale, Streifen, Heckspoiler, Luftauslass
     g.save();
-    g.beginPath(); g.moveTo(-29, -288); g.bezierCurveTo(-40, -322, -27, -352, 0, -352); g.bezierCurveTo(27, -352, 40, -322, 29, -288); g.quadraticCurveTo(0, -280, -29, -288); g.closePath();
-    const schale = g.createRadialGradient(-11, -334, 3, 0, -316, 46);
-    schale.addColorStop(0, '#ffffff'); schale.addColorStop(.35, '#dde3ea'); schale.addColorStop(1, '#8793a1');
+    g.beginPath(); g.moveTo(-30, -294); g.bezierCurveTo(-42, -330, -28, -362, 0, -362); g.bezierCurveTo(28, -362, 42, -330, 30, -294); g.quadraticCurveTo(0, -286, -30, -294); g.closePath();
+    const schale = g.createRadialGradient(-12, -342, 3, 0, -324, 48);
+    schale.addColorStop(0, '#ffffff'); schale.addColorStop(.35, '#e2e7ed'); schale.addColorStop(1, '#8a96a4');
     g.fillStyle = schale; g.fill(); g.clip();
-    g.fillStyle = '#ffab1a'; g.fillRect(-5, -356, 10, 80);                           // Mittelstreifen
-    g.fillStyle = '#11151b'; g.fillRect(-9.5, -356, 2, 80); g.fillRect(7.5, -356, 2, 80);
-    g.fillStyle = 'rgba(10,14,20,.30)'; g.beginPath(); g.ellipse(0, -284, 34, 12, 0, 0, 7); g.fill();   // Schatten zum Nacken
+    g.fillStyle = LACK; g.fillRect(-6, -366, 12, 84);
+    g.fillStyle = '#11151b'; g.fillRect(-10.5, -366, 2.5, 84); g.fillRect(8, -366, 2.5, 84);
+    g.fillStyle = 'rgba(10,14,20,.28)'; g.beginPath(); g.ellipse(0, -290, 36, 12, 0, 0, 7); g.fill();
     g.restore();
-    g.fillStyle = '#161b22'; rr(-11, -306, 22, 5, 2.5);                              // Luftauslass
-    g.fillStyle = '#12161c'; rr(-25, -292, 50, 9, 4.5);                              // Nackenpolster
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.arc(0, -318, 29, Math.PI * 1.08, Math.PI * 1.36); g.stroke();
-    g.fillStyle = '#1c232c'; g.beginPath();                                        // Heck
-    g.moveTo(-34, -100); g.lineTo(-44, -166); g.quadraticCurveTo(0, -180, 44, -166); g.lineTo(34, -100); g.closePath(); g.fill();
-    g.strokeStyle = '#313a46'; g.lineWidth = 7; g.beginPath(); g.moveTo(-38, -134); g.lineTo(-76, -134); g.moveTo(38, -134); g.lineTo(76, -134); g.stroke();
-    lampe(-86, -134, 13, L.z.lampL); lampe(86, -134, 13, L.z.lampR);               // hintere Blinker
-    g.save(); g.shadowColor = '#ff2a1f'; g.shadowBlur = W.ax < -0.1 ? 34 : 12; g.fillStyle = W.ax < -0.1 ? '#ff4336' : '#a3231b'; rr(-26, -160, 52, 12, 5); g.restore();
-    g.fillStyle = '#e8ecf0'; rr(-31, -128, 62, 28, 3);
-    g.fillStyle = '#11151b'; g.font = '600 13px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.fillText('FE-MAXI 1', 0, -109);
+    g.fillStyle = '#161b22'; g.beginPath(); g.moveTo(-24, -322); g.quadraticCurveTo(0, -330, 24, -322); g.lineTo(20, -315); g.quadraticCurveTo(0, -321, -20, -315); g.closePath(); g.fill();   // Spoilerkante
+    g.fillStyle = '#12161c'; rr(-12, -310, 24, 5, 2.5); rr(-26, -298, 52, 9, 4.5);
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, -326, 30, Math.PI * 1.08, Math.PI * 1.36); g.stroke();
     if (L.z.piep || L.z.hupe) {                                                    // Schallwellen
-      g.strokeStyle = L.z.hupe ? '#ff5d4f' : '#ffab1a'; g.lineWidth = 4; const x0 = L.z.hupe ? 0 : 46, y0 = L.z.hupe ? -356 : -320;
+      g.strokeStyle = L.z.hupe ? '#ff5d4f' : '#ffab1a'; g.lineWidth = 4; const x0 = L.z.hupe ? 0 : 48, y0 = L.z.hupe ? -366 : -328;
       for (let i = 1; i <= 3; i++) { g.globalAlpha = 1 - i * .25; g.beginPath(); g.arc(x0, y0, 10 + i * 11, L.z.hupe ? Math.PI * 1.15 : -1.2, L.z.hupe ? Math.PI * 1.85 : .4); g.stroke(); }
       g.globalAlpha = 1;
     }
