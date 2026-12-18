@@ -338,7 +338,7 @@ html{scroll-behavior:smooth}
     <button class="ton" id="ton" style="margin-left:0" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton ist an</span></button>
   </header>
   <div class="vari" role="group" aria-label="Variante wählen"><span>Variante</span>
-    <div class="seg" id="vari"><button data-v="0" aria-pressed="true">In der Leitung<small>ESP32 taktet die Blinker und schaltet selbst ab</small></button><button data-v="1" aria-pressed="false">Nur mithören<small>ESP32 parallel, Leitung bleibt ganz, alles einstellbar</small></button></div>
+    <div class="seg" id="vari"><button data-v="1" aria-pressed="true">Nur mithören<small>ESP32 parallel, Leitung bleibt ganz, alles einstellbar</small></button><button data-v="0" aria-pressed="false">In der Leitung<small>ESP32 taktet die Blinker und schaltet selbst ab</small></button></div>
   </div>
   <a class="runter" href="#messen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg><span><b>Runterscrollen, um an der Hardware zu messen:</b> Platine mit Verkabelung, Multimeter und Oszilloskop.</span></a>
 
@@ -2145,6 +2145,7 @@ const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1",
     P.zeichnen(z, messwerte(), W.schalter); E.live(z, messwerte());
     requestAnimationFrame(bild);
   }
+  setVar(true);                                           // Standard auf der Seite: nur mithören
   requestAnimationFrame(bild);
 })();
 </script>
