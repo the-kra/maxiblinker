@@ -380,7 +380,7 @@ html{scroll-behavior:smooth}
       </div>
       <div class="card" id="messen">
         <h2>Platine: Verkabelung und Messen</h2>
-        <p class="hin enote" data-nur="einfach"><b>Hinweis:</b> Zeichnung, Multimeter und Oszilloskop unten zeigen die große Platine. Sie kann dasselbe wie die Mithör-Platine, wenn in der App „Mithören“ gewählt ist: L IN und R IN parallel an die Blinkerleitungen, L OUT und R OUT bleiben frei.</p>
+        <p class="hin enote" data-nur="einfach"><b>Mithör-Platine:</b> Die Klemmen L und R hängen nur an den Leitungen vom Blinkerschalter zu den Lampen. Nichts ist aufgetrennt. Miss an L: Dort blinkt es im Takt des Motorrads, die Box schaut nur zu.</p>
         <ol class="schritte">
           <li><b>Strippe wählen:</b> am Multimeter auf „Rote Strippe“ oder „Schwarze Strippe“ tippen. Am Anfang liegt Schwarz auf GND.</li>
           <li><b>Messpunkt antippen:</b> eine Klemmenschraube unten an der Platine oder einen goldenen Punkt auf der Platine. Die Strippe springt dorthin.</li>
@@ -1037,6 +1037,40 @@ const MAXI_ROLLEN = {
   SW1: 'Taster Reset: startet den Rechner neu.', SW2: 'Taster Boot: gedrückt beim Start = Programmiermodus.',
   D6: 'Status-LED.', R22: 'Vorwiderstand der Status-LED.', J1: 'Schraubklemme mit neun Polen: alle Anschlüsse zum Motorrad.'
 };
+// ---- Variante „Mithören“: eigene Platine, sechs Klemmen, hängt nur parallel an den Blinkerleitungen
+const MAXI_VOLL = {m: 0, kq: [0, 1, 2, 3, 4, 5, 6, 7, 8], ziel: [60, 150, 236, 264, 360, 450, 540, 626, 654], ebene: [404, 414, 424, 434, 444, 434, 424, 414, 404], mess: [4, 1], kan: [4, 2], quellen: null,
+  namen: {2: 'L IN', 3: 'R IN', 15: 'Teiler L IN', 16: 'Teiler R IN'}, j1: 'Schraubklemme mit neun Polen: alle Anschlüsse zum Motorrad.',
+  marke: (i, p, bx, by) => { if (i === 0) p[1] += 38; if (i === 6 || i === 11 || i === 8 || i === 1) p[1] -= 17; if (i === 9) { p[0] = bx(15.2); p[1] = by(-18.9); } },
+  gruppen: MAXI_GRUPPEN.slice(), klemmen: MAXI_KLEMMEN.slice(), mp: MAXI_MESSPUNKTE.slice()};
+const MAXI_MITH = {m: 1, kq: [0, 1, 2, 3, 7, 8], ziel: [60, 150, 300, 500, 626, 654], ebene: [404, 414, 424, 424, 414, 404], mess: [2, 1], kan: [2, 3], quellen: [0, 1, 2, 3, 7, 8, 9, 13, 14, 15, 16, 17],
+  namen: {2: 'L', 3: 'R', 15: 'Teiler L', 16: 'Teiler R'}, j1: 'Schraubklemme mit sechs Polen: Versorgung, die beiden Blinkerleitungen und der Piepser.',
+  marke: (i, p, bx, by) => { if (i === 0) p[1] += 38; if (i === 1 || i === 4 || i === 7) p[1] -= 17; if (i === 5) { p[0] = bx(15.2); p[1] = by(-18.9); } },
+  gruppen: [
+    {n: 'Funkmodul ESP32-C3', k: 'Rechner mit WLAN, liefert die App', refs: ['U1', 'R1', 'C7', 'R2', 'R21'],
+      t: 'Der kleine Rechner der Box. Er hört an den beiden Blinkerleitungen mit, liest den Lagesensor und entscheidet nach den eingestellten Regeln, wann der Piepser erinnert. Er spannt ein eigenes WLAN auf, über das die App am Handy läuft. Oben sitzt die Antenne, dort darf kein Metall darüber liegen.'},
+    MAXI_GRUPPEN[1], MAXI_GRUPPEN[2], MAXI_GRUPPEN[3], MAXI_GRUPPEN[8],
+    {n: 'Mithör-Eingänge', k: 'lesen L, R und Bordnetz', refs: ['R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'C11', 'C12', 'C13'],
+      t: 'Spannungsteiler: setzen die 12 V der beiden Blinkerleitungen und des Bordnetzes auf etwa ein Sechstel herab, damit der Rechner sie messen kann. Sie sind hochohmig (57 kΩ), die Blinkerleitung merkt davon nichts. Die Kondensatoren filtern Störungen.'},
+    MAXI_GRUPPEN[10], MAXI_GRUPPEN[11]],
+  klemmen: [MAXI_KLEMMEN[0], MAXI_KLEMMEN[1],
+    ['L', 'Parallel an die Leitung zu den linken Blinkern geklemmt. Die Leitung wird nicht aufgetrennt, die Box hört nur mit.'],
+    ['R', 'Parallel an die Leitung zu den rechten Blinkern geklemmt. Auch sie bleibt ganz.'],
+    MAXI_KLEMMEN[7], MAXI_KLEMMEN[8]],
+  mp: [MAXI_MESSPUNKTE[0],
+    [15, 'R15', 'L÷', 'Blinkerleitung links hinter dem Spannungsteiler: etwa ein Sechstel der Leitungsspannung, das misst der Rechner.'],
+    [16, 'R17', 'R÷', 'Blinkerleitung rechts hinter dem Spannungsteiler: etwa ein Sechstel der Leitungsspannung.'],
+    MAXI_MESSPUNKTE[6]]};
+let MAXI_V = MAXI_VOLL;
+function maxiVariante(m) {                                 // stellt alle gemeinsamen Tabellen auf die gewählte Platine um
+  const v = MAXI_V = m ? MAXI_MITH : MAXI_VOLL, setz = (ziel, neu) => { ziel.length = 0; neu.forEach(x => ziel.push(x)); };
+  setz(MAXI_GRUPPEN, v.gruppen); setz(MAXI_KLEMMEN, v.klemmen); setz(MAXI_MESSPUNKTE, v.mp);
+  for (const q in v.namen) MAXI_QUELLEN[q][0] = v.namen[q];
+  MAXI_ROLLEN.J1 = v.j1;
+  MAXI_ROLLEN.U1 = m ? 'Funkmodul: Rechner und WLAN der Box, liefert die App. Hört an den Blinkerleitungen mit.' : 'Funkmodul: Rechner und WLAN der Box, liefert die App.';
+  ['R15', 'R16', 'C11'].forEach((r, i) => MAXI_ROLLEN[r] = (i < 2 ? 'Spannungsteiler ' + (m ? 'Blinkerleitung links' : 'L IN') + (i ? ', unterer Widerstand.' : ', oberer Widerstand.') : 'Filtert Störungen am Eingang ' + (m ? 'L.' : 'L IN.')));
+  ['R17', 'R18', 'C12'].forEach((r, i) => MAXI_ROLLEN[r] = (i < 2 ? 'Spannungsteiler ' + (m ? 'Blinkerleitung rechts' : 'R IN') + (i ? ', unterer Widerstand.' : ', oberer Widerstand.') : 'Filtert Störungen am Eingang ' + (m ? 'R.' : 'R IN.')));
+  if (typeof maxiSchaltungVariante === 'function') maxiSchaltungVariante(m);
+}
 function maxiWert(w) { return w.replace(/_/g, ' ').replace(/(\d)u/, '$1µ').replace(/(\d)R$/, '$1 Ω').replace(/^(\d+)k(\d*)$/, (m, a, b) => a + (b ? ',' + b : '') + ' kΩ').replace(/^(\d+)(n|µ)$/, '$1 $2F'); }
 function maxiTip(e, ref, PD) {
   let t = document.getElementById('maxitip');
@@ -1058,16 +1092,18 @@ function maxiTip(e, ref, PD) {
 function MaxiPlatine(PD, opt) {
   opt = opt || {};
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+  const VA = MAXI_V, KQ = VA.kq;
   const sv = $('pcb'), PX = 7, bx = x => 360 + x * PX, by = y => 192 + y * PX;
   const el = (n, a, t, eltern) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; (eltern || sv).appendChild(e); return e; };
   const dez = (v, n) => v.toFixed(n).replace('.', ',');
+  sv.innerHTML = '';
   const grVon = {}; MAXI_GRUPPEN.forEach((g, i) => g.refs.forEach(r => grVon[r] = i));
   const teil = {}; PD.teile.forEach(t => teil[t.ref] = t);
   const kx = PD.klemmen.map(k => bx(k.x)), KY = by(PD.klemmen[0].y), RAND_U = by(PD.rand[3]);
 
   // ---- Leitungen zu den Geräten am Motorrad
-  const ZIEL = [60, 150, 236, 264, 360, 450, 540, 626, 654], EBENE = [404, 414, 424, 434, 444, 434, 424, 414, 404], GY = 486;
-  const draht = ZIEL.map((zx, i) => el('path', {d: `M${kx[i]} ${RAND_U - 6}V${EBENE[i]}H${zx}V${GY}`, class: 'draht' + (i === 0 || i === 7 ? ' plus' : i === 1 ? ' masse' : '')}));
+  const ZIEL = VA.ziel, EBENE = VA.ebene, GY = 486, KN = MAXI_KLEMMEN.map(k => k[0]);
+  const draht = ZIEL.map((zx, i) => el('path', {d: `M${kx[i]} ${RAND_U - 6}V${EBENE[i]}H${zx}V${GY}`, class: 'draht' + (KN[i] === '+12V' || KN[i] === 'PIEP+' ? ' plus' : KN[i] === 'GND' ? ' masse' : '')}));
   MAXI_KLEMMEN.forEach((k, i) => el('text', {x: kx[i] + 5, y: RAND_U + 44, class: 'kltx', transform: `rotate(-90 ${kx[i] + 5} ${RAND_U + 44})`}, k[0]));
 
   // ---- Platine
@@ -1118,7 +1154,7 @@ function MaxiPlatine(PD, opt) {
     el('circle', {cx: x, cy: KY, r: 12, class: 'treffer'}, null, g);
     el('circle', {cx: x, cy: KY, r: 8.5, class: 'kopf'}, null, g);
     el('path', {d: `M${x - 5} ${KY + 3}L${x + 5} ${KY - 3}`, class: 'schlitz'}, null, g);
-    const tun = () => { tippe(i); klemmeInfo(i); };
+    const tun = () => { tippe(KQ[i]); klemmeInfo(i); };
     g.addEventListener('click', tun); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tun(); } });
     return g;
   });
@@ -1128,11 +1164,10 @@ function MaxiPlatine(PD, opt) {
   const marke = [], zeile = [];
   MAXI_GRUPPEN.forEach((gr, i) => {
     const t = teil[gr.refs[0]]; let cx = bx(t.x + t.w / 2), cy = by(t.y + t.h / 2);
-    if (i === 0) cy += 38;
-    if (i === 6) cy -= 17; if (i === 11) cy -= 17; if (i === 9) { cx = bx(15.2); cy = by(-18.9); } if (i === 8) cy -= 17; if (i === 1) cy -= 17;
+    const pos = [cx, cy]; VA.marke(i, pos, bx, by); cx = pos[0]; cy = pos[1];
     const m = el('g', {class: 'marke'}); el('circle', {cx, cy, r: 9}, null, m); el('text', {x: cx, y: cy + 3.8}, i + 1, m);
     m.addEventListener('click', () => waehle(i)); marke.push(m);
-    const links = i < 6, lx = links ? 8 : 512, ly = 34 + (i % 6) * 56;
+    const halb = Math.ceil(MAXI_GRUPPEN.length / 2), links = i < halb, lx = links ? 8 : 512, ly = 34 + (i % halb) * 56;
     const z = el('g', {class: 'legz', tabindex: 0, role: 'button'});
     el('rect', {x: lx, y: ly - 18, width: 200, height: 50, rx: 10}, null, z);
     el('circle', {cx: lx + 19, cy: ly + 7, r: 10}, null, z); el('text', {x: lx + 19, y: ly + 11, class: 'nr'}, i + 1, z);
@@ -1142,8 +1177,9 @@ function MaxiPlatine(PD, opt) {
   });
 
   // ---- Messpunkte auf der Platine (goldene Punkte an echten Bauteilanschlüssen)
-  const ort = {}; kx.forEach((x, i) => ort[i] = [x, KY]);
+  const ort = {}; kx.forEach((x, i) => ort[KQ[i]] = [x, KY]);
   MAXI_MESSPUNKTE.forEach(m => {
+    if (!teil[m[1]]) return;
     const t = teil[m[1]], x = bx(t.x + t.w / 2), y = by(t.y + t.h / 2); ort[m[0]] = [x, y];
     const g = el('g', {class: 'mp', tabindex: 0, role: 'button', 'aria-label': 'Messpunkt ' + MAXI_QUELLEN[m[0]][0]});
     el('circle', {cx: x, cy: y, r: 10, class: 'treffer'}, null, g); el('circle', {cx: x, cy: y, r: 4.5, class: 'pad'}, null, g);
@@ -1158,14 +1194,17 @@ function MaxiPlatine(PD, opt) {
   el('rect', {x: 34, y: GY, width: 52, height: 34, rx: 6, class: 'kasten'}, null, g); el('text', {x: 60, y: GY + 23, class: 'sym plus'}, '+12 V', g);
   g = ger(150, 'Masse', 'Rahmen / Minus');
   el('path', {d: `M150 ${GY}v12M134 ${GY + 12}h32M140 ${GY + 20}h20M146 ${GY + 28}h8`, class: 'strich'}, null, g);
-  g = ger(250, 'Blinkerschalter', 'am Lenker, rastet ein');
-  el('rect', {x: 214, y: GY, width: 72, height: 34, rx: 17, class: 'kasten'}, null, g);
-  const knauf = el('circle', {cx: 250, cy: GY + 17, r: 11, class: 'knauf'}, null, g);
-  el('text', {x: 226, y: GY + 21, class: 'sym'}, 'L', g); el('text', {x: 274, y: GY + 21, class: 'sym'}, 'R', g);
-  const lampe = [360, 450].map((x, i) => { const gg = ger(x, 'Blinker ' + (i ? 'rechts' : 'links'), 'vorne + hinten'); el('path', {d: `M${x} ${GY}v8M${x - 15} ${GY + 8}h30`, class: 'strich'}, null, gg);
+  const SX = VA.m ? 400 : 250;
+  g = ger(SX, 'Blinkerschalter', VA.m ? 'Leitung bleibt ganz' : 'am Lenker, rastet ein');
+  el('rect', {x: SX - 36, y: GY, width: 72, height: 34, rx: 17, class: 'kasten'}, null, g);
+  const knauf = el('circle', {cx: SX, cy: GY + 17, r: 11, class: 'knauf'}, null, g);
+  el('text', {x: SX - 24, y: GY + 21, class: 'sym'}, 'L', g); el('text', {x: SX + 24, y: GY + 21, class: 'sym'}, 'R', g);
+  const zuL = VA.m ? [el('path', {d: `M327 ${GY + 20}H364`, class: 'draht'}), el('path', {d: `M436 ${GY + 20}H473`, class: 'draht'})] : null;   // Schalter → Lampen: die Leitung, an der die Box mithört
+  const lampe = (VA.m ? [300, 500] : [360, 450]).map((x, i) => { const gg = ger(x, 'Blinker ' + (i ? 'rechts' : 'links'), 'vorne + hinten'); el('path', {d: `M${x} ${GY}v8M${x - 15} ${GY + 8}h30`, class: 'strich'}, null, gg);
     return [el('circle', {cx: x - 15, cy: GY + 22, r: 12, class: 'birne'}, null, gg), el('circle', {cx: x + 15, cy: GY + 22, r: 12, class: 'birne'}, null, gg)]; });
-  g = ger(540, 'Hupe', 'andere Seite an +12 V');
-  const hupe = el('circle', {cx: 540, cy: GY + 18, r: 17, class: 'kasten'}, null, g); el('circle', {cx: 540, cy: GY + 18, r: 6, class: 'knopf'}, null, g);
+  let hupe = null;
+  if (!VA.m) { g = ger(540, 'Hupe', 'andere Seite an +12 V');
+    hupe = el('circle', {cx: 540, cy: GY + 18, r: 17, class: 'kasten'}, null, g); el('circle', {cx: 540, cy: GY + 18, r: 6, class: 'knopf'}, null, g); }
   g = ger(640, 'Piepser', 'rot an PIEP+');
   const piep = el('circle', {cx: 640, cy: GY + 20, r: 19, class: 'kasten'}, null, g); el('circle', {cx: 640, cy: GY + 20, r: 3.5, class: 'knopf'}, null, g);
   el('path', {d: `M626 ${GY}v8M654 ${GY}v8`, class: 'strich'}, null, g);
@@ -1182,7 +1221,7 @@ function MaxiPlatine(PD, opt) {
   const dWert = el('text', {x: MX + 166, y: MY + 88, class: 'wert'}, '0,00', dmm);
   el('text', {x: MX + 172, y: MY + 88, class: 'einh'}, 'V', dmm);
   const dMinMax = el('text', {x: MX + 192, y: MY + 52, class: 'lcdk', 'text-anchor': 'end'}, '', dmm);
-  const mess = [4, 1];                                   // rote Strippe an L OUT, schwarze an GND
+  const mess = VA.mess.slice();                          // rote Strippe an L OUT (Mithören: L), schwarze an GND
   let strippe = 0;
   const taste = ['Rote Strippe', 'Schwarze Strippe'].map((name, k) => {
     const g2 = el('g', {class: 'taste ' + (k ? 'schwarz' : 'rot') + (k ? '' : ' an'), tabindex: 0, role: 'button', 'aria-label': name + ' setzen'}, null, dmm);
@@ -1248,13 +1287,15 @@ function MaxiPlatine(PD, opt) {
 
   // ---- Oszilloskop
   const N = 4096, DT = 0.02, puffer = MAXI_QUELLEN.map(() => new Float32Array(N));
-  let kopf = 0, anzahl = 0, laeuft = 1, aktiv = 0, tb = 0.5;
-  const kan = [4, 2], cv = $('osz'), c = cv.getContext('2d'), FARBE = ['#ffd23f', '#4cc9f0'];
+  let kopf = 0, anzahl = 0, laeuft = 1, aktiv = 0, tb = +$('oz-tb').value || 0.5;
+  const kan = VA.kan.slice(), cv = $('osz'), c = cv.getContext('2d'), FARBE = ['#ffd23f', '#4cc9f0'];
   const opt2 = MAXI_QUELLEN.map((q, i) => '<option value="' + i + '">' + q[0] + '</option>').join('');
-  [0, 1].forEach(k => { const s = $('oz-q' + k); s.innerHTML = '<optgroup label="Klemmen">' + MAXI_QUELLEN.slice(0, 9).map((q, i) => '<option value="' + i + '">' + q[0] + '</option>').join('') + '</optgroup><optgroup label="Auf der Platine">' + MAXI_QUELLEN.slice(9).map((q, i) => '<option value="' + (i + 9) + '">' + q[0] + '</option>').join('') + '</optgroup>'; s.value = kan[k]; s.addEventListener('change', () => setze(k, +s.value)); });
+  const wahl = (von, bis) => MAXI_QUELLEN.map((q, i) => i >= von && i < bis && (!VA.quellen || VA.quellen.includes(i)) ? '<option value="' + i + '">' + q[0] + '</option>' : '').join('');
+  [0, 1].forEach(k => { const s = $('oz-q' + k); s.innerHTML = '<optgroup label="Klemmen">' + wahl(0, 9) + '</optgroup><optgroup label="Auf der Platine">' + wahl(9, 99) + '</optgroup>'; s.value = kan[k]; s.onchange = () => setze(k, +s.value); });
   function setze(k, q) { kan[k] = q; $('oz-q' + k).value = q; }
-  $('oz-tb').addEventListener('change', e => tb = +e.target.value);
-  $('oz-run').addEventListener('click', () => { laeuft = laeuft ? 0 : 1; $('oz-run').setAttribute('aria-pressed', !!laeuft); $('oz-run').textContent = laeuft ? 'Läuft' : 'Angehalten'; });
+  $('oz-tb').onchange = e => tb = +e.target.value;
+  $('oz-run').setAttribute('aria-pressed', true); $('oz-run').textContent = 'Läuft';
+  $('oz-run').onclick = (() => { laeuft = laeuft ? 0 : 1; $('oz-run').setAttribute('aria-pressed', !!laeuft); $('oz-run').textContent = laeuft ? 'Läuft' : 'Angehalten'; });
   function aufzeichnen(w) { if (!laeuft) return; for (let i = 0; i < w.length; i++) puffer[i][kopf] = w[i]; kopf = (kopf + 1) % N; if (anzahl < N) anzahl++; }
 
   function oszi() {
@@ -1308,14 +1349,17 @@ function MaxiPlatine(PD, opt) {
   }
 
   function zeichnen(z, w, schalter) {
-    const an = [1, 1, w[2] > 6, w[3] > 6, z.lampL, z.lampR, z.hupe, 1, z.piep];
-    an.forEach((a, i) => { draht[i].classList.toggle('an', !!a); schraube[i].classList.toggle('an', !!a); });
-    lampe[0].forEach(b => b.classList.toggle('an', !!z.lampL)); lampe[1].forEach(b => b.classList.toggle('an', !!z.lampR));
-    hupe.classList.toggle('an', !!z.hupe); piep.classList.toggle('an', !!z.piep);
-    knauf.setAttribute('cx', schalter === 1 ? 231 : schalter === 2 ? 269 : 250); knauf.classList.toggle('an', !!schalter);
-    teilEl.U4.classList.toggle('aktiv', !!z.lampL); teilEl.U5.classList.toggle('aktiv', !!z.lampR);
-    teilEl.Q1.classList.toggle('aktiv', !!z.hupe); teilEl.Q2.classList.toggle('aktiv', !!z.hupe); teilEl.Q3.classList.toggle('aktiv', !!z.piep);
-    [0, 1].forEach(k => { const q = kan[k], da = q < 9; spitze[k].style.display = da ? '' : 'none'; if (da) spitze[k].setAttribute('transform', `translate(${kx[q]} ${KY})`); });
+    const lL = VA.m ? w[2] > 6 : z.lampL, lR = VA.m ? w[3] > 6 : z.lampR;                 // Mithören: Die Lampen hängen an der Leitung vom Schalter
+    const st = {'+12V': 1, 'GND': 1, 'L IN': w[2] > 6, 'R IN': w[3] > 6, 'L': lL, 'R': lR, 'L OUT': z.lampL, 'R OUT': z.lampR, 'HUPE': z.hupe, 'PIEP+': 1, 'PIEP−': z.piep};
+    KN.forEach((n, i) => { draht[i].classList.toggle('an', !!st[n]); schraube[i].classList.toggle('an', !!st[n]); });
+    lampe[0].forEach(b => b.classList.toggle('an', !!lL)); lampe[1].forEach(b => b.classList.toggle('an', !!lR));
+    if (zuL) { zuL[0].classList.toggle('an', !!lL); zuL[1].classList.toggle('an', !!lR); }
+    if (hupe) hupe.classList.toggle('an', !!z.hupe);
+    piep.classList.toggle('an', !!z.piep);
+    knauf.setAttribute('cx', SX + (schalter === 1 ? -19 : schalter === 2 ? 19 : 0)); knauf.classList.toggle('an', !!schalter);
+    const akt = (r, a) => teilEl[r] && teilEl[r].classList.toggle('aktiv', !!a);
+    akt('U4', z.lampL); akt('U5', z.lampR); akt('Q1', z.hupe); akt('Q2', z.hupe); akt('Q3', z.piep);
+    [0, 1].forEach(k => { const q = kan[k], da = q < 9 && ort[q]; spitze[k].style.display = da ? '' : 'none'; if (da) spitze[k].setAttribute('transform', `translate(${ort[q][0]} ${KY})`); });
     multimeter(w); oszi();
   }
   return {aufzeichnen, zeichnen, waehleTeil, hover, zeig: () => sv.scrollIntoView({block: 'start', behavior: 'smooth'})};
@@ -1336,6 +1380,7 @@ MAXI_PINNAMEN.U5 = MAXI_PINNAMEN.U4; MAXI_PINNAMEN.Q2 = MAXI_PINNAMEN.Q3 = MAXI_
 function MaxiSchaltplan(PD, opt) {
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg', sv = $('plan');
   const el = (n, a, t, eltern) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; (eltern || sv).appendChild(e); return e; };
+  sv.innerHTML = '';
   const teil = {}; PD.teile.forEach(t => teil[t.ref] = t);
   const VERS = ['3V3', 'VBAT', 'VLOG', 'VBUS'];
   const BW = 322, GAP = 14, symEl = {}, blockVon = {}, netzEl = [], netzRefs = {};
@@ -1430,7 +1475,8 @@ function MaxiSchaltplan(PD, opt) {
   }
   function hover(ref, an) { if (symEl[ref]) symEl[ref].classList.toggle('hov', !!an); }
   function zeig(ref) { const e = symEl[ref] || sv; e.scrollIntoView({block: 'center', behavior: 'smooth'}); }
-  $('planinfo-b').addEventListener('click', () => opt.onZeig && opt.onZeig($('planinfo-b').dataset.ref));
+  $('planinfo-b').onclick = () => opt.onZeig && opt.onZeig($('planinfo-b').dataset.ref);
+  $('planinfo-b').hidden = true;
   return {markiere, gruppe, hover, zeig, block: ref => blockVon[ref]};
 }
 
@@ -1486,7 +1532,23 @@ const MAXI_SCHALTUNG = [
     live: z => [z.lampL || z.lampR, 'Jetzt: LED ' + (z.lampL || z.lampR ? 'an' : 'aus')]}
 ];
 
+const MAXI_SCHALTUNG_VOLL = MAXI_SCHALTUNG.slice();
+const MAXI_SCHALTUNG_MITH = [
+  {wie: ['Der Rechner fragt alle paar Millisekunden den Lagesensor ab und misst die beiden Blinkerleitungen.', 'Daraus entscheidet das Programm, wann der Piepser erinnert: nach Zeit, nach Anzahl oder gleich nach der Kurve.', 'Die Blinker selbst schaltet er nicht. Er hört nur mit, die Leitung bleibt ganz.', 'Gleichzeitig spannt er ein eigenes WLAN auf und liefert die Handy-App aus.'],
+    live: (z, m) => [1, 'Jetzt: Eingang L ' + V(m[15]) + ', Eingang R ' + V(m[16]) + ', Piepser ' + (z.piep ? '3,30 V' : '0,00 V')]},
+  MAXI_SCHALTUNG[1], MAXI_SCHALTUNG[2],
+  {wie: ['D1 sitzt in der Plus-Leitung zur Elektronik. Sind Plus und Minus vertauscht, sperrt sie, und nichts geht kaputt.', 'D2 liegt hinter D1 gegen Masse. Sie kappt Spannungsspitzen aus dem Bordnetz, bevor sie den Regler erreichen.'],
+    live: (z, m) => [1, 'Jetzt: Bordnetz ' + V(m[0]) + ', hinter D1 ' + V(m[0] - .35)]},
+  MAXI_SCHALTUNG[8],
+  {bild: 'teiler', wie: ['An der Blinkerleitung liegen beim Blinken 12 V. Der Rechner verträgt aber höchstens 3,3 V.', 'Zwei Widerstände teilen die Spannung: 47 kΩ oben, 10 kΩ unten. Übrig bleibt rund ein Sechstel.', 'Aus 12 V werden so etwa 2,1 V, die der Rechner misst.', 'Der Teiler ist hochohmig. Die Leitung und das Steuergerät merken davon nichts.', 'Der Kondensator filtert Störungen aus dem Bordnetz. Genauso arbeiten die Teiler für R und für die Bordspannung.'],
+    live: (z, m) => [m[15] > .3 || m[16] > .3, 'Jetzt: Klemme L ' + V(m[2]) + ' → am Rechner ' + V(m[15]) + ' · R ' + V(m[3]) + ' → ' + V(m[16])]},
+  MAXI_SCHALTUNG[10],
+  {wie: ['Der Rechner schaltet seinen Ausgang auf 3,3 V.', 'Der Strom fließt durch den Vorwiderstand R22 und die LED nach Masse: Sie leuchtet.', 'R22 begrenzt den Strom auf wenige Milliampere.', 'Die LED zeigt, dass die Box läuft und einen Blinker erkannt hat.'],
+    live: z => [z.aktiv, 'Jetzt: LED ' + (z.aktiv ? 'an' : 'aus')]}
+];
+function maxiSchaltungVariante(m) { MAXI_SCHALTUNG.length = 0; (m ? MAXI_SCHALTUNG_MITH : MAXI_SCHALTUNG_VOLL).forEach(x => MAXI_SCHALTUNG.push(x)); }
 function MaxiErklaerung(PD, opt) {
+  const alt = document.getElementById('erkl'); if (alt) alt.remove();
   const teil = {}; PD.teile.forEach(t => teil[t.ref] = t);
   const grVon = {}; MAXI_GRUPPEN.forEach((g, i) => g.refs.forEach(r => grVon[r] = i));
   const w = ref => teil[ref] ? maxiWert(teil[ref].wert) : '';
@@ -1540,8 +1602,8 @@ function MaxiErklaerung(PD, opt) {
       ${txt(14, 290, 'Der Schalter sitzt in der Plus-Leitung: Die Lampen bleiben fest an Masse.', 'val')}</svg>`;
   }
   function teiler() {
-    return `<svg viewBox="0 0 470 300" role="img" aria-label="Schaltbild: Spannungsteiler am Eingang L IN">
-      <rect class="ic" x="14" y="30" width="110" height="40" rx="6"/>${txt(69, 47, 'Blinkerschalter', 'ref', 'middle')}${txt(69, 61, 'Klemme L IN · 12 V', 'val', 'middle')}
+    return `<svg viewBox="0 0 470 300" role="img" aria-label="Schaltbild: Spannungsteiler am Eingang">
+      <rect class="ic" x="14" y="30" width="110" height="40" rx="6"/>${txt(69, 47, MAXI_V.m ? 'Blinkerleitung' : 'Blinkerschalter', 'ref', 'middle')}${txt(69, 61, 'Klemme ' + MAXI_QUELLEN[2][0] + ' · 12 V', 'val', 'middle')}
       <path class="dr strom" d="M124 50H220V70"/><rect class="koerper" x="213" y="70" width="14" height="44" rx="2"/>${txt(236, 96, 'R15 · ' + w('R15'), 'val')}
       <path class="dr strom" d="M220 114V160"/><circle class="knoten" cx="220" cy="136" r="3.5"/>
       <rect class="koerper" x="213" y="160" width="14" height="44" rx="2"/>${txt(206, 186, 'R16 · ' + w('R16'), 'val', 'end')}
@@ -1587,6 +1649,7 @@ function MaxiErklaerung(PD, opt) {
 }
 
 const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","pins":[["1","CB"],["2","SW"]],"wert":"100n","x":-17.62,"y":-17.58,"w":2.45,"h":0.95},{"ref":"C10","pins":[["1","IS_S"],["2","GND"]],"wert":"100n","x":-0.47,"y":3.97,"w":0.95,"h":2.45},{"ref":"C11","pins":[["1","LIN_S"],["2","GND"]],"wert":"100n","x":12.92,"y":-17.12,"w":0.95,"h":2.45},{"ref":"C12","pins":[["1","RIN_S"],["2","GND"]],"wert":"100n","x":18.03,"y":-13.92,"w":0.95,"h":2.45},{"ref":"C13","pins":[["1","UB_S"],["2","GND"]],"wert":"100n","x":14.62,"y":-13.92,"w":0.95,"h":2.45},{"ref":"C2","pins":[["1","VLOG"],["2","GND"]],"wert":"4u7_50V","x":-13.2,"y":-17.25,"w":1.8,"h":4.1},{"ref":"C4","pins":[["1","3V3"],["2","GND"]],"wert":"22u","x":-12.62,"y":-10.65,"w":1.45,"h":2.9},{"ref":"C6","pins":[["1","GND"],["2","3V3"]],"wert":"100n","x":-13.22,"y":-12.58,"w":2.45,"h":0.95},{"ref":"C7","pins":[["1","EN"],["2","GND"]],"wert":"1u","x":-12.28,"y":-3.03,"w":0.95,"h":2.45},{"ref":"C8","pins":[["1","3V3"],["2","GND"]],"wert":"100n","x":-6.08,"y":-0.62,"w":0.95,"h":2.45},{"ref":"C9","pins":[["1","3V3"],["2","GND"]],"wert":"100n","x":0.12,"y":-0.62,"w":0.95,"h":2.45},{"ref":"D1","pins":[["1","VLOG"],["2","VBAT"]],"wert":"SS34","x":-18.8,"y":7.35,"w":1.8,"h":6.5},{"ref":"D2","pins":[["1","VLOG"],["2","GND"]],"wert":"SMBJ24A","x":-14.05,"y":7.2,"w":2.3,"h":6.8},{"ref":"D4","pins":[["1","HUPE"],["2","GND"]],"wert":"SMBJ18A","x":16.45,"y":6.9,"w":2.3,"h":6.8},{"ref":"D5","pins":[["1","VLOG"],["2","VBUS"]],"wert":"SS34","x":7.3,"y":-3.25,"w":1.8,"h":6.5},{"ref":"D6","pins":[["1","GND"],["2","LED_A"]],"wert":"LED_rot","x":12.92,"y":-7.53,"w":0.95,"h":2.45},{"ref":"H1","pins":[],"wert":"M2","x":-18.7,"y":-22.5,"w":2.2,"h":2.2},{"ref":"H2","pins":[],"wert":"M2","x":16.5,"y":-22.5,"w":2.2,"h":2.2},{"ref":"H3","pins":[],"wert":"M2","x":-19.3,"y":19.1,"w":2.2,"h":2.2},{"ref":"H4","pins":[],"wert":"M2","x":17.1,"y":19.1,"w":2.2,"h":2.2},{"ref":"J1","pins":[["1","VBAT"],["2","GND"],["3","LIN"],["4","RIN"],["5","LOUT"],["6","ROUT"],["7","HUPE"],["8","VBAT"],["9","PIEPN"]],"wert":"KLEMME_9P","x":-16.2,"y":15.8,"w":32.4,"h":8.6},{"ref":"J2","pins":[["A1","GND"],["A4","VBUS"],["A5","CC1"],["A6","USB_DP"],["A7","USB_DM"],["A9","VBUS"],["B1","GND"],["B4","VBUS"],["B5","CC2"],["B6","USB_DP"],["B7","USB_DM"],["B9","VBUS"],["SH","GND"],["A12","GND"],["B12","GND"]],"wert":"USB-C","x":11.53,"y":-4.02,"w":6.62,"h":9.64},{"ref":"L1","pins":[["1","SW"],["2","3V3"]],"wert":"12uH","x":-17.85,"y":-12.05,"w":3.7,"h":4.1},{"ref":"Q1","pins":[["1","HG"],["2","GND"],["3","HUPE"]],"wert":"AO3400A","x":7.75,"y":7.12,"w":2.5,"h":3.35},{"ref":"Q2","pins":[["1","HG"],["2","GND"],["3","HUPE"]],"wert":"AO3400A","x":11.35,"y":7.12,"w":2.5,"h":3.35},{"ref":"Q3","pins":[["1","PG"],["2","GND"],["3","PIEPN"]],"wert":"AO3400A","x":-19.17,"y":2.95,"w":3.35,"h":2.5},{"ref":"R1","pins":[["1","3V3"],["2","EN"]],"wert":"10k","x":-12.28,"y":-6.62,"w":0.95,"h":2.45},{"ref":"R10","pins":[["1","R_IO"],["2","INR"]],"wert":"4k7","x":1.53,"y":3.97,"w":0.95,"h":2.45},{"ref":"R11","pins":[["1","GND"],["2","GNDR"]],"wert":"150R","x":3.33,"y":3.97,"w":0.95,"h":2.45},{"ref":"R12","pins":[["1","3V3"],["2","DENR"]],"wert":"4k7","x":5.12,"y":3.97,"w":0.95,"h":2.45},{"ref":"R13","pins":[["1","CC1"],["2","GND"]],"wert":"5k1","x":15.53,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R14","pins":[["1","CC2"],["2","GND"]],"wert":"5k1","x":18.03,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R15","pins":[["1","LIN_S"],["2","LIN"]],"wert":"47k","x":14.62,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R16","pins":[["1","LIN_S"],["2","GND"]],"wert":"10k","x":11.22,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R17","pins":[["1","RIN_S"],["2","RIN"]],"wert":"47k","x":18.03,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R18","pins":[["1","RIN_S"],["2","GND"]],"wert":"10k","x":16.33,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R19","pins":[["1","UB_S"],["2","VLOG"]],"wert":"47k","x":16.33,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R2","pins":[["1","3V3"],["2","BOOT"]],"wert":"10k","x":-12.28,"y":0.58,"w":0.95,"h":2.45},{"ref":"R20","pins":[["1","UB_S"],["2","GND"]],"wert":"10k","x":12.92,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R21","pins":[["1","IO2"],["2","3V3"]],"wert":"10k","x":11.22,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R22","pins":[["1","LED_IO"],["2","LED_A"]],"wert":"1k","x":11.22,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R23","pins":[["1","HUPE_IO"],["2","HG"]],"wert":"100R","x":7.47,"y":4.62,"w":2.45,"h":0.95},{"ref":"R24","pins":[["1","HG"],["2","GND"]],"wert":"100k","x":10.33,"y":11.17,"w":0.95,"h":2.45},{"ref":"R25","pins":[["1","PIEP_IO"],["2","PG"]],"wert":"100R","x":-14.83,"y":4.12,"w":2.45,"h":0.95},{"ref":"R26","pins":[["1","PG"],["2","GND"]],"wert":"100k","x":-11.47,"y":3.78,"w":0.95,"h":2.45},{"ref":"R3","pins":[["1","3V3"],["2","SDA"]],"wert":"4k7","x":-8.47,"y":-0.62,"w":0.95,"h":2.45},{"ref":"R4","pins":[["1","3V3"],["2","SCL"]],"wert":"4k7","x":2.53,"y":-0.62,"w":0.95,"h":2.45},{"ref":"R5","pins":[["1","L_IO"],["2","INL"]],"wert":"4k7","x":-9.47,"y":3.97,"w":0.95,"h":2.45},{"ref":"R6","pins":[["1","GND"],["2","GNDL"]],"wert":"150R","x":-7.67,"y":3.97,"w":0.95,"h":2.45},{"ref":"R7","pins":[["1","3V3"],["2","DENL"]],"wert":"4k7","x":-5.88,"y":3.97,"w":0.95,"h":2.45},{"ref":"R8","pins":[["1","IS"],["2","GND"]],"wert":"560R","x":-4.08,"y":3.97,"w":0.95,"h":2.45},{"ref":"R9","pins":[["1","IS"],["2","IS_S"]],"wert":"4k7","x":-2.28,"y":3.97,"w":0.95,"h":2.45},{"ref":"SW1","pins":[["1","EN"],["2","GND"]],"wert":"TASTER","x":-19.2,"y":-6.0,"w":5.2,"h":2.8},{"ref":"SW2","pins":[["1","BOOT"],["2","GND"]],"wert":"TASTER","x":-19.2,"y":-1.6,"w":5.2,"h":2.8},{"ref":"U1","pins":[["1","3V3"],["2","EN"],["3","IS_S"],["4","L_IO"],["5","R_IO"],["6","HUPE_IO"],["7","SDA"],["8","BOOT"],["9","GND"],["10","SCL"],["11","PIEP_IO"],["12","LED_IO"],["13","USB_DM"],["14","USB_DP"],["15","UB_S"],["16","IO2"],["17","RIN_S"],["18","LIN_S"],["19","GND"]],"wert":"ESP32-C3-WROOM-02-N4","x":-9.0,"y":-23.95,"w":18.0,"h":19.5},{"ref":"U2","pins":[["1","GND"],["2","GND"],["3","GND"],["5","3V3"],["6","GND"],["7","GND"],["8","3V3"],["12","3V3"],["13","SCL"],["14","SDA"]],"wert":"LSM6DS3TR-C","x":-3.97,"y":-0.62,"w":2.95,"h":2.45},{"ref":"U3","pins":[["1","CB"],["2","GND"],["3","3V3"],["4","VLOG"],["5","VLOG"],["6","SW"]],"wert":"TPS560430X3F","x":-18.2,"y":-15.8,"w":3.6,"h":2.5},{"ref":"U4","pins":[["1","GNDL"],["2","INL"],["3","DENL"],["4","IS"],["6","LOUT"],["7","LOUT"],["8","LOUT"],["9","VBAT"]],"wert":"BTS5045-1EJA","x":-8.73,"y":7.1,"w":4.46,"h":7.0},{"ref":"U5","pins":[["1","GNDR"],["2","INR"],["3","DENR"],["4","IS"],["6","ROUT"],["7","ROUT"],["8","ROUT"],["9","VBAT"]],"wert":"BTS5045-1EJA","x":0.67,"y":7.1,"w":4.46,"h":7.0}],"klemmen":[{"nr":1,"x":-14.0,"y":18.2},{"nr":2,"x":-10.5,"y":18.2},{"nr":3,"x":-7.0,"y":18.2},{"nr":4,"x":-3.5,"y":18.2},{"nr":5,"x":0.0,"y":18.2},{"nr":6,"x":3.5,"y":18.2},{"nr":7,"x":7.0,"y":18.2},{"nr":8,"x":10.5,"y":18.2},{"nr":9,"x":14.0,"y":18.2}],"bahnen":{"F":[[-16.0,-8.5,-16.0,-6.0,0.25],[-11.9,-8.25,-10.93,-7.28,0.25],[-5.4,6.03,-4.6,5.23,0.25],[-11.8,2.62,-12.6,3.42,0.25],[0.6,1.38,0.6,2.5,0.25],[-8.75,-16.9,-10.15,-16.9,0.25],[-11.8,-4.58,-11.37,-3.54,0.25],[-2.0,-0.31,-2.0,-1.28,0.25],[11.7,-13.53,10.66,-13.96,0.25],[3.0,1.42,3.0,2.55,0.25],[-3.0,2.1,-3.6,2.75,0.2],[-8.0,1.42,-8.0,2.55,0.25],[-17.54,-13.6,-18.47,-12.67,0.25],[-11.22,-12.1,-10.1,-12.1,0.25],[-3.0,1.51,-3.0,2.1,0.2],[-5.6,1.38,-5.6,2.5,0.25],[5.6,6.03,6.64,5.59,0.25],[-1.34,1.35,-0.9,1.35,0.2],[-0.9,1.35,-0.55,1.8,0.2],[-8.75,-15.4,-7.75,-15.4,0.2],[-14.53,-5.67,-13.44,-5.67,0.2],[-18.67,-5.67,-17.9,-5.67,0.2],[-10.99,-4.94,-10.99,-4.12,0.2],[-12.35,-5.67,-12.04,-5.98,0.2],[-12.04,-5.98,-11.74,-5.68,0.2],[-10.18,-11.09,-10.18,-7.24,0.2],[-17.32,-5.1,-14.98,-5.1,0.2],[-7.75,-11.85,-7.94,-11.65,0.2],[-10.78,-3.91,-10.78,-2.04,0.2],[-9.62,-11.65,-10.18,-11.09,0.2],[-10.18,-7.24,-11.74,-5.68,0.2],[-12.04,-5.98,-11.8,-6.22,0.2],[-7.75,-15.4,-7.75,-11.85,0.2],[-10.99,-4.12,-10.78,-3.91,0.2],[-17.9,-5.67,-17.32,-5.1,0.2],[-10.78,-2.04,-11.8,-1.03,0.2],[-13.44,-5.67,-12.35,-5.67,0.2],[-7.94,-11.65,-9.62,-11.65,0.2],[-14.41,-5.67,-13.44,-5.67,0.2],[-14.98,-5.1,-14.41,-5.67,0.2],[-11.74,-5.68,-10.99,-4.94,0.2],[-1.8,4.38,-0.2,5.97,0.2],[-9.75,-13.9,-9.75,-15.96,0.2],[-1.67,3.38,-1.8,3.5,0.2],[2.71,-5.5,2.71,-1.11,0.2],[-7.94,-16.15,2.71,-5.5,0.2],[-9.56,-16.15,-7.94,-16.15,0.2],[-8.75,-13.9,-9.75,-13.9,0.2],[-9.75,-15.96,-9.56,-16.15,0.2],[-1.8,3.5,-1.8,4.38,0.2],[-0.2,5.97,0.0,5.97,0.2],[-9.55,-12.4,-10.1,-12.95,0.2],[-9.0,6.5,-9.0,6.03,0.2],[-8.75,-12.4,-9.55,-12.4,0.2],[-9.81,7.32,-9.0,6.5,0.2],[1.38,2.64,1.38,0.99,0.2],[-7.66,-8.65,-9.63,-8.65,0.2],[1.38,0.99,0.91,0.53,0.2],[-0.76,-0.36,-0.76,-1.75,0.2],[1.22,2.79,1.38,2.64,0.2],[2.0,6.03,1.22,5.24,0.2],[-0.76,-1.75,-7.66,-8.65,0.2],[0.91,0.53,0.13,0.53,0.2],[-9.63,-8.65,-9.75,-8.78,0.2],[0.13,0.53,-0.76,-0.36,0.2],[-9.75,-10.9,-8.75,-10.9,0.2],[-9.75,-8.78,-9.75,-10.9,0.2],[1.22,5.24,1.22,2.79,0.2],[-6.7,-9.4,2.02,-0.69,0.2],[3.38,0.6,7.88,5.1,0.2],[-8.75,-9.4,-6.7,-9.4,0.2],[2.02,-0.69,2.02,-0.04,0.2],[2.66,0.6,3.38,0.6,0.2],[2.02,-0.04,2.66,0.6,0.2],[-6.35,-6.71,-7.54,-7.9,0.2],[-6.35,-1.88,-6.35,-6.71,0.2],[-6.35,-1.88,-8.0,-0.22,0.2],[-4.57,-1.88,-6.35,-1.88,0.2],[-3.0,-0.31,-4.57,-1.88,0.2],[-7.54,-7.9,-8.75,-7.9,0.2],[-11.8,0.48,-11.8,0.97,0.2],[-7.75,-3.57,-11.8,0.48,0.2],[-7.75,-5.91,-7.75,-3.57,0.2],[-18.67,-1.28,-14.53,-1.28,0.2],[-7.75,-6.4,-7.75,-5.91,0.2],[-13.75,-0.97,-11.8,0.97,0.2],[-14.53,-1.28,-13.75,-1.28,0.2],[-7.75,-6.4,-7.75,-6.4,0.2],[-7.75,-5.91,-7.75,-5.91,0.2],[-7.75,-6.4,-7.75,-6.4,0.2],[-8.75,-6.4,-7.75,-6.4,0.2],[-13.75,-1.28,-13.75,-0.97,0.2],[15.1,-13.47,15.9,-14.27,0.25],[-3.66,-0.15,-3.66,0.85,0.2],[-12.49,13.75,-12.9,13.34,0.4],[13.4,-16.67,12.36,-17.11,0.25],[-2.5,1.51,-2.5,2.47,0.25],[-12.78,-12.1,-13.81,-12.53,0.25],[-8.75,-4.9,-10.35,-4.9,0.4],[-3.66,0.1,-3.66,-0.15,0.4],[-7.2,6.03,-6.4,5.23,0.25],[-2.18,1.07,-2.18,1.33,0.4],[-13.18,12.75,-13.45,14.75,0.8],[-3.66,0.35,-4.55,0.35,0.2],[-12.9,13.34,-12.9,12.75,0.4],[-12.3,-16.67,-13.73,-17.27,0.25],[16.8,-16.72,16.8,-17.85,0.25],[17.6,8.42,15.4,8.7,0.8],[-11.9,-10.15,-12.43,-11.42,0.25],[-3.6,4.38,-4.4,3.58,0.25],[-2.15,1.36,-2.0,1.51,0.35],[-2.18,1.33,-2.18,1.33,0.4],[12.25,4.05,10.98,4.58,0.25],[13.4,-13.53,14.44,-13.96,0.25],[0.0,4.42,0.0,3.3,0.25],[-2.18,1.33,-2.15,1.36,0.4],[18.5,-7.12,18.5,-8.25,0.25],[-2.0,1.51,-2.37,0.62,0.25],[-18.44,5.15,-18.44,6.54,0.25],[-2.18,1.33,-2.15,1.36,0.4],[12.25,-2.45,10.98,-2.98,0.25],[17.6,7.88,15.4,7.6,0.8],[3.8,6.03,4.6,5.23,0.25],[13.4,-5.51,12.6,-4.72,0.25],[16.0,-7.12,16.0,-8.25,0.25],[10.8,11.57,10.8,10.45,0.25],[-3.66,0.1,-3.66,0.1,0.4],[-12.62,12.75,-12.35,14.75,0.8],[-17.54,-14.55,-18.85,-14.55,0.25],[-5.6,-0.17,-5.6,-1.3,0.25],[16.5,8.56,17.19,8.56,0.4],[-2.15,1.36,-2.0,1.51,0.35],[17.19,8.56,17.6,8.15,0.4],[11.7,-16.72,10.66,-17.16,0.25],[-11.0,4.17,-10.57,3.14,0.25],[11.65,7.86,11.65,6.36,0.5],[8.05,7.86,8.05,6.36,0.5],[-11.8,-2.58,-12.23,-3.61,0.25],[-14.53,0.88,-13.44,1.32,0.25],[0.6,-0.17,0.6,-1.3,0.25],[-18.68,0.88,-18.68,2.05,0.25],[-14.53,-3.53,-13.44,-3.08,0.25],[18.5,-13.47,17.7,-14.27,0.25],[-18.68,-3.53,-18.68,-2.35,0.25],[-2.12,-2.33,-2.56,-1.88,0.2],[-2.56,-0.37,-2.5,-0.31,0.2],[7.75,-4.63,6.38,-3.27,0.2],[3.34,-0.22,3.0,-0.22,0.2],[6.38,-2.68,6.38,-2.68,0.2],[8.75,-4.9,7.75,-4.9,0.2],[6.38,-2.49,6.38,-2.48,0.2],[6.38,-2.68,6.38,-2.49,0.2],[7.75,-4.9,7.75,-4.63,0.2],[-2.56,-1.88,-2.56,-0.37,0.2],[6.38,-3.27,3.34,-0.22,0.2],[6.38,-3.27,6.38,-2.68,0.2],[7.75,-6.4,7.75,-5.87,0.2],[7.75,-5.87,4.22,-2.34,0.2],[-12.8,5.98,-13.05,5.98,0.2],[-13.05,5.98,-14.42,4.6,0.2],[8.75,-6.4,7.75,-6.4,0.2],[6.98,-0.85,7.33,-0.5,0.2],[9.75,-7.9,9.75,-4.35,0.2],[8.0,-4.19,6.98,-3.16,0.2],[10.2,-2.99,11.7,-4.49,0.2],[9.59,-4.19,8.0,-4.19,0.2],[9.75,-4.35,9.59,-4.19,0.2],[8.75,-7.9,9.75,-7.9,0.2],[6.98,-3.16,6.98,-0.85,0.2],[7.33,-0.5,9.08,-0.5,0.2],[10.2,-1.61,10.2,-2.99,0.2],[9.08,-0.5,10.2,-1.61,0.2],[11.7,-4.49,11.7,-5.47,0.2],[12.25,0.55,11.56,0.55,0.2],[11.26,1.32,11.49,1.55,0.2],[14.55,0.03,13.03,1.55,0.2],[12.3,-9.4,14.55,-7.16,0.2],[8.75,-9.4,12.3,-9.4,0.2],[13.03,1.55,12.25,1.55,0.2],[14.55,-7.16,14.55,0.03,0.2],[11.49,1.55,12.25,1.55,0.2],[11.56,0.55,11.26,0.85,0.2],[11.26,0.85,11.26,1.32,0.2],[12.96,0.05,12.25,0.05,0.2],[9.75,-10.9,8.75,-10.9,0.2],[10.02,-10.64,9.75,-10.9,0.2],[13.36,0.21,13.24,0.33,0.2],[13.24,0.33,12.96,0.05,0.2],[15.27,-6.93,11.56,-10.64,0.2],[12.98,1.05,13.24,0.8,0.2],[12.25,1.05,12.98,1.05,0.2],[13.24,0.8,13.24,0.33,0.2],[11.56,-10.64,10.02,-10.64,0.2],[15.27,-0.97,15.27,-6.93,0.2],[13.5,0.21,13.36,0.21,0.2],[6.11,0.86,6.58,1.33,0.2],[6.11,-1.42,6.11,0.86,0.2],[6.61,-5.63,6.61,-11.27,0.2],[19.24,-1.84,16.64,0.77,0.2],[16.8,-11.88,19.24,-9.43,0.2],[8.75,-12.4,7.75,-12.4,0.2],[9.9,-12.4,11.09,-11.21,0.2],[15.05,-11.88,15.1,-11.92,0.2],[11.09,-11.21,12.73,-11.21,0.2],[13.4,-11.88,15.05,-11.88,0.2],[12.73,-11.21,13.4,-11.88,0.2],[8.75,-12.4,9.9,-12.4,0.2],[19.24,-9.43,19.24,-1.84,0.2],[6.61,-11.27,7.75,-12.4,0.2],[9.75,-13.82,11.7,-11.88,0.2],[8.75,-13.9,9.75,-13.9,0.2],[9.75,-13.9,9.75,-13.82,0.2],[10.54,-14.78,9.92,-15.4,0.2],[19.23,-14.35,19.23,-12.65,0.2],[9.92,-15.4,8.75,-15.4,0.2],[18.5,-15.08,16.8,-15.08,0.2],[16.8,-15.08,16.02,-15.86,0.2],[19.23,-12.65,18.5,-11.92,0.2],[16.02,-15.86,15.99,-15.86,0.2],[18.5,-15.08,19.23,-14.35,0.2],[7.55,-17.1,6.77,-17.1,0.2],[13.4,-15.12,13.35,-15.08,0.2],[13.4,-15.12,13.45,-15.08,0.2],[11.7,-15.08,11.22,-15.56,0.2],[11.22,-15.56,10.69,-15.56,0.2],[13.45,-15.08,15.1,-15.08,0.2],[7.75,-16.9,7.55,-17.1,0.2],[8.75,-16.9,7.75,-16.9,0.2],[13.35,-15.08,11.7,-15.08,0.2],[-17.54,-15.5,-17.17,-15.86,0.2],[-17.17,-15.86,-17.17,-17.1,0.2],[-14.73,-13.72,-12.3,-13.72,0.4],[15.17,-8.16,15.17,-9.32,0.4],[10.63,-7.52,11.36,-8.24,0.4],[-16.01,8.6,-15.86,8.45,0.4],[8.2,-2.0,10.63,-4.43,0.4],[15.17,-9.32,15.94,-10.09,0.4],[-15.86,8.45,-15.86,6.86,0.4],[-15.26,-13.72,-14.73,-13.72,0.4],[-11.95,-14.08,-12.3,-13.72,0.4],[10.63,-4.43,10.63,-7.52,0.4],[-15.26,-13.6,-15.26,-14.55,0.4],[-10.45,-14.08,-11.95,-14.08,0.4],[-14.73,-13.72,-15.14,-13.72,0.4],[-17.9,8.6,-16.01,8.6,0.4],[-12.9,8.45,-15.86,8.45,0.4],[15.94,-10.09,15.94,-12.66,0.4],[15.94,-12.66,16.8,-13.53,0.4],[-15.14,-13.72,-15.26,-13.6,0.4],[-15.49,-15.73,-15.26,-15.5,0.4],[-16.34,-14.88,-16.34,-11.84,0.4],[-15.62,-15.86,-15.49,-15.73,0.4],[-16.34,-11.84,-16.0,-11.5,0.4],[-15.49,-15.73,-16.34,-14.88,0.4],[-15.62,-17.1,-15.62,-15.86,0.4],[-7.01,3.27,-7.2,3.47,0.4],[-7.2,3.47,-7.2,4.38,0.4],[-4.59,7.75,-4.04,7.75,0.4],[-4.04,7.75,-3.26,6.97,0.4],[-5.86,7.75,-5.86,8.66,0.2],[-9.98,6.42,-9.98,5.36,0.2],[-5.86,8.66,-5.05,8.66,0.2],[-9.98,5.36,-9.0,4.38,0.2],[-5.05,8.66,-4.44,9.27,0.2],[-7.53,0.76,-7.26,1.04,0.2],[-7.6,6.85,-7.97,6.48,0.2],[-7.26,1.71,-5.4,3.57,0.2],[-8.78,1.08,-8.46,0.76,0.2],[-7.14,6.85,-7.6,6.85,0.2],[-7.26,1.04,-7.26,1.71,0.2],[-8.46,0.76,-7.53,0.76,0.2],[-7.97,3.36,-8.78,2.55,0.2],[-5.4,3.57,-5.4,4.38,0.2],[-8.78,2.55,-8.78,1.08,0.2],[-7.97,6.48,-7.97,3.36,0.2],[-7.14,7.75,-7.14,6.85,0.2],[-6.5,6.99,-6.27,6.76,0.2],[-4.34,6.76,-3.6,6.03,0.2],[-1.8,6.03,-3.6,6.03,0.2],[1.0,7.75,1.0,6.85,0.2],[-6.68,8.66,-6.5,8.48,0.2],[-8.41,8.66,-6.68,8.66,0.2],[-6.5,8.48,-6.5,6.99,0.2],[-6.27,6.76,-4.34,6.76,0.2],[-0.98,6.85,-1.8,6.03,0.2],[-8.41,7.75,-8.41,8.66,0.2],[1.0,6.85,-0.98,6.85,0.2],[-6.21,14.5,-5.86,14.85,1.0],[-5.86,14.23,-6.21,14.23,1.0],[-6.21,14.23,-6.56,14.23,1.0],[-6.21,14.23,-6.21,14.5,1.0],[-7.14,13.44,-7.14,15.19,0.6],[-6.56,14.23,-6.75,14.42,1.0],[-6.75,14.42,-6.75,14.85,1.0],[-6.75,14.85,-6.75,15.19,1.0],[-5.86,13.44,-5.86,15.19,0.6],[0.0,15.19,0.0,18.2,1.4],[-4.59,13.44,-4.59,15.19,0.6],[-6.75,14.85,-7.14,14.85,1.0],[-7.14,15.19,0.0,15.19,1.0],[-17.49,13.6,-17.9,13.19,1.0],[-5.75,11.26,-5.75,11.26,1.0],[-7.25,9.94,-7.25,9.94,1.0],[3.65,9.94,3.65,9.94,1.0],[-5.75,9.7,-5.75,9.94,1.0],[2.15,11.26,2.15,11.26,1.0],[2.15,9.94,2.15,9.94,1.0],[-5.75,11.5,-5.75,11.26,1.0],[2.15,11.5,2.15,11.26,1.0],[-7.25,9.7,-7.25,9.94,1.0],[-5.75,9.94,-5.75,9.94,1.0],[-17.9,13.19,-17.9,12.6,1.0],[-18.18,12.6,-18.45,14.6,0.8],[2.15,9.7,2.15,9.94,1.0],[3.65,11.5,3.65,11.26,1.0],[-7.25,11.5,-7.25,11.26,1.0],[-17.62,12.6,-17.35,14.6,0.8],[3.65,9.7,3.65,9.94,1.0],[-7.25,11.26,-7.25,11.26,1.0],[3.65,11.26,3.65,11.26,1.0],[4.81,7.75,5.26,7.75,0.4],[4.77,3.41,4.9,3.41,0.4],[5.26,7.75,6.02,6.99,0.4],[3.8,4.38,4.77,3.41,0.4],[3.06,6.49,3.06,5.43,0.2],[3.53,7.75,3.53,6.85,0.2],[3.53,6.85,3.42,6.85,0.2],[3.42,6.85,3.06,6.49,0.2],[3.06,5.43,2.0,4.38,0.2],[6.22,4.38,5.6,4.38,0.2],[2.27,7.75,2.27,8.66,0.2],[2.27,8.66,5.23,8.66,0.2],[7.22,5.38,6.22,4.38,0.2],[5.23,8.66,7.22,6.67,0.2],[7.22,6.67,7.22,5.38,0.2],[3.5,15.19,3.5,18.2,1.4],[4.81,13.44,4.81,15.19,0.6],[2.27,13.44,2.27,15.19,0.6],[2.27,15.19,4.81,15.19,1.0],[3.53,13.44,3.53,15.19,0.6],[-14.12,3.25,-12.78,4.6,0.2],[-11.0,5.83,-11.55,5.83,0.2],[-11.55,5.83,-12.78,4.6,0.2],[-18.44,3.25,-14.12,3.25,0.2],[-5.25,18.67,-4.07,19.85,0.4],[-16.56,4.2,-13.99,6.78,0.4],[-7.34,16.4,-6.6,16.4,0.4],[-13.99,6.78,-11.8,6.78,0.4],[-11.8,6.78,-9.16,9.42,0.4],[-5.25,17.75,-5.25,18.67,0.4],[-6.6,16.4,-5.25,17.75,0.4],[-4.07,19.85,12.35,19.85,0.4],[-9.16,14.58,-7.34,16.4,0.4],[-9.16,9.42,-9.16,14.58,0.4],[12.35,19.85,14.0,18.2,0.4],[9.53,5.1,9.53,7.44,0.2],[9.95,7.86,9.95,7.86,0.2],[13.55,7.33,11.93,5.71,0.2],[11.36,5.71,9.95,7.11,0.2],[11.93,5.71,11.36,5.71,0.2],[13.55,7.86,13.55,7.86,0.2],[9.95,12.38,10.8,13.22,0.2],[13.55,7.86,13.55,7.33,0.2],[9.53,7.44,9.95,7.86,0.2],[9.95,7.86,9.95,12.38,0.2],[9.95,7.11,9.95,7.86,0.2],[12.6,9.74,12.6,9.74,1.0],[9.0,9.74,9.0,15.2,1.0],[17.6,15.2,17.6,12.45,1.0],[7.0,15.2,7.0,18.2,1.4],[9.0,9.74,9.0,9.74,1.0],[12.6,9.74,12.6,15.2,1.0],[7.0,15.2,17.6,15.2,1.0],[12.25,3.25,9.45,3.25,0.4],[9.45,3.25,8.2,2.0,0.4],[12.25,-1.65,11.57,-1.65,0.4],[11.57,-1.65,8.2,1.72,0.4],[8.2,1.72,8.2,2.0,0.4],[13.03,2.05,16.0,-0.92,0.2],[16.0,-0.92,16.0,-5.47,0.2],[12.25,2.05,13.03,2.05,0.2],[12.25,-0.95,11.55,-0.95,0.2],[18.5,-1.95,18.5,-5.47,0.2],[10.92,-0.32,10.92,0.11,0.2],[11.55,-0.95,10.92,-0.32,0.2],[18.39,-1.84,18.5,-1.95,0.2],[3.67,-1.37,3.68,-1.35,0.2],[14.29,-15.91,11.12,-15.91,0.2],[3.67,-11.96,3.67,-1.37,0.2],[11.12,-15.91,10.88,-16.15,0.2],[7.85,-16.15,3.67,-11.96,0.2],[15.1,-16.72,14.29,-15.91,0.2],[10.88,-16.15,7.85,-16.15,0.2],[17.69,-15.86,18.5,-16.66,0.2],[18.5,-16.66,18.5,-16.72,0.2],[11.74,-7.09,11.7,-7.12,0.2],[13.4,-7.09,11.74,-7.09,0.2]],"B":[[2.71,-1.11,2.71,-0.62,0.2],[2.71,-0.62,-1.28,3.38,0.2],[-1.28,3.38,-1.67,3.38,0.2],[-16.08,7.49,-16.52,7.06,0.2],[-9.81,7.32,-9.99,7.49,0.2],[-16.52,7.06,-16.52,-3.19,0.2],[-11.87,-7.83,-11.87,-11.17,0.2],[-16.52,-3.19,-11.87,-7.83,0.2],[-11.87,-11.17,-10.1,-12.95,0.2],[-9.99,7.49,-16.08,7.49,0.2],[6.38,-2.48,5.93,-2.94,0.2],[5.93,-2.94,-1.5,-2.94,0.2],[-1.5,-2.94,-2.12,-2.33,0.2],[-0.36,1.18,-5.81,1.18,0.2],[3.16,-2.34,-0.36,1.18,0.2],[4.22,-2.34,3.16,-2.34,0.2],[-5.81,1.18,-10.6,5.98,0.2],[-10.6,5.98,-12.8,5.98,0.2],[15.27,-0.97,14.68,-0.97,0.2],[14.68,-0.97,13.5,0.21,0.2],[6.61,-5.63,6.93,-5.31,0.2],[7.14,0.77,6.58,1.33,0.2],[6.93,-2.24,6.11,-1.42,0.2],[6.93,-5.31,6.93,-2.24,0.2],[16.64,0.77,7.14,0.77,0.2],[14.92,-14.78,10.54,-14.78,0.2],[15.99,-15.86,14.92,-14.78,0.2],[10.69,-15.56,9.15,-17.1,0.2],[9.15,-17.1,6.77,-17.1,0.2],[-15.86,6.86,-15.86,5.77,0.4],[11.36,-8.24,15.1,-8.24,0.4],[-9.97,-13.6,-10.45,-14.08,0.4],[-3.16,-6.93,-1.86,-8.24,0.4],[-1.86,-8.24,11.36,-8.24,0.4],[15.1,-8.24,15.17,-8.16,0.4],[-3.16,-6.93,-9.83,-13.6,0.4],[-15.86,5.77,-3.16,-6.93,0.4],[-9.83,-13.6,-9.97,-13.6,0.4],[-3.26,5.65,-5.63,3.27,0.4],[-3.26,6.97,-3.26,5.65,0.4],[-5.63,3.27,-7.01,3.27,0.4],[-7.29,6.42,-9.98,6.42,0.2],[-4.44,9.27,-7.29,6.42,0.2],[4.9,3.41,3.94,4.36,0.4],[5.36,6.99,6.02,6.99,0.4],[3.94,5.58,5.36,6.99,0.4],[3.94,4.36,3.94,5.58,0.4],[14.66,-1.84,18.39,-1.84,0.2],[10.92,0.11,12.71,0.11,0.2],[12.71,0.11,14.66,-1.84,0.2],[-4.03,10.37,-4.03,15.22,0.2],[3.68,-1.35,3.68,2.66,0.2],[-4.03,15.22,-7.0,18.2,0.2],[3.68,2.66,-4.03,10.37,0.2],[16.68,-14.84,17.69,-15.86,0.2],[16.68,-8.11,16.68,-14.84,0.2],[-3.5,18.2,-3.5,10.6,0.2],[14.47,-7.37,15.94,-7.37,0.2],[-3.5,10.6,14.47,-7.37,0.2],[15.94,-7.37,16.68,-8.11,0.2]]},"vias":[[-2.0,-1.28],[-8.0,2.55],[3.0,2.55],[-16.0,-6.0],[-10.93,-7.28],[-18.47,-12.67],[-11.37,-3.54],[0.6,2.5],[-10.1,-12.1],[-5.6,2.5],[-0.55,1.8],[-12.6,3.42],[6.64,5.59],[-4.6,5.23],[-3.6,2.75],[10.66,-13.96],[-10.15,-16.9],[2.71,-1.11],[-1.67,3.38],[-9.81,7.32],[-10.1,-12.95],[-13.73,-17.27],[14.5,13.5],[2.06,-10.7],[-6.5,-13.5],[10.98,-2.98],[15.9,-14.27],[-13.81,-12.53],[-3.5,-16.5],[-12.43,-11.42],[-0.14,-10.7],[2.5,-13.5],[18.5,-8.25],[-6.5,-16.5],[-15.5,10.5],[-18.44,6.54],[-13.44,1.32],[-5.6,-1.3],[-0.5,13.5],[0.0,3.3],[-4.55,0.35],[-6.4,5.23],[-12.35,14.75],[11.65,6.36],[-13.44,-3.08],[17.5,16.5],[-18.68,2.05],[0.96,-11.8],[15.4,8.7],[0.6,-1.3],[4.6,5.23],[-0.5,10.5],[-10.57,3.14],[-2.5,2.47],[-18.68,-2.35],[15.4,7.6],[12.6,-4.72],[14.5,10.5],[2.06,-9.6],[-0.14,-11.8],[17.7,-14.27],[10.8,10.45],[2.06,-11.8],[16.0,-8.25],[-13.45,14.75],[5.5,10.5],[-3.5,-13.5],[14.44,-13.96],[2.5,-16.5],[-0.5,-13.5],[-18.5,16.5],[10.98,4.58],[5.5,-10.5],[14.5,-10.5],[0.96,-9.6],[-0.5,-4.5],[-18.85,-14.55],[17.5,1.5],[10.66,-17.16],[-0.14,-9.6],[-12.23,-3.61],[-15.5,13.5],[-3.5,-10.5],[-2.37,0.62],[16.8,-17.85],[-4.4,3.58],[0.96,-10.7],[12.36,-17.11],[-10.35,-4.9],[8.05,6.36],[-0.5,-16.5],[5.5,-16.5],[6.38,-2.48],[-2.12,-2.33],[4.22,-2.34],[-12.8,5.98],[15.27,-0.97],[13.5,0.21],[6.11,-1.42],[16.64,0.77],[6.58,1.33],[6.61,-5.63],[15.99,-15.86],[10.54,-14.78],[10.69,-15.56],[6.77,-17.1],[15.17,-8.16],[-10.45,-14.08],[11.36,-8.24],[-15.86,6.86],[-7.01,3.27],[-3.26,6.97],[-9.98,6.42],[-4.44,9.27],[-5.75,11.5],[2.15,11.5],[-7.25,11.5],[-18.45,14.6],[3.65,10.6],[2.15,10.6],[3.65,9.7],[-7.25,9.7],[3.65,11.5],[-7.25,10.6],[-5.75,9.7],[-5.75,10.6],[2.15,9.7],[-17.35,14.6],[4.9,3.41],[6.02,6.99],[18.39,-1.84],[10.92,0.11],[3.68,-1.35],[17.69,-15.86]],"verdrahtet":true};
+const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1","pins":[["1","CB"],["2","SW"]],"wert":"100n","x":-17.62,"y":-17.58,"w":2.45,"h":0.95},{"ref":"C11","pins":[["1","LIN_S"],["2","GND"]],"wert":"100n","x":12.92,"y":-17.12,"w":0.95,"h":2.45},{"ref":"C12","pins":[["1","RIN_S"],["2","GND"]],"wert":"100n","x":18.03,"y":-13.92,"w":0.95,"h":2.45},{"ref":"C13","pins":[["1","UB_S"],["2","GND"]],"wert":"100n","x":7.38,"y":7.62,"w":2.45,"h":0.95},{"ref":"C2","pins":[["1","VLOG"],["2","GND"]],"wert":"4u7_50V","x":-13.2,"y":-17.25,"w":1.8,"h":4.1},{"ref":"C4","pins":[["1","3V3"],["2","GND"]],"wert":"22u","x":-12.62,"y":-10.65,"w":1.45,"h":2.9},{"ref":"C6","pins":[["1","GND"],["2","3V3"]],"wert":"100n","x":-13.22,"y":-12.58,"w":2.45,"h":0.95},{"ref":"C7","pins":[["1","EN"],["2","GND"]],"wert":"1u","x":-12.28,"y":-3.03,"w":0.95,"h":2.45},{"ref":"C8","pins":[["1","3V3"],["2","GND"]],"wert":"100n","x":-6.08,"y":-0.62,"w":0.95,"h":2.45},{"ref":"C9","pins":[["1","3V3"],["2","GND"]],"wert":"100n","x":0.12,"y":-0.62,"w":0.95,"h":2.45},{"ref":"D1","pins":[["1","VLOG"],["2","VBAT"]],"wert":"SS34","x":-8.3,"y":2.75,"w":1.8,"h":6.5},{"ref":"D2","pins":[["1","VLOG"],["2","GND"]],"wert":"SMBJ24A","x":-2.4,"y":4.85,"w":6.8,"h":2.3},{"ref":"D5","pins":[["1","VLOG"],["2","VBUS"]],"wert":"SS34","x":7.3,"y":-3.25,"w":1.8,"h":6.5},{"ref":"D6","pins":[["1","GND"],["2","LED_A"]],"wert":"LED_rot","x":12.92,"y":-7.53,"w":0.95,"h":2.45},{"ref":"H1","pins":[],"wert":"M2","x":-18.7,"y":-22.5,"w":2.2,"h":2.2},{"ref":"H2","pins":[],"wert":"M2","x":16.5,"y":-22.5,"w":2.2,"h":2.2},{"ref":"H3","pins":[],"wert":"M2","x":-18.7,"y":14.3,"w":2.2,"h":2.2},{"ref":"H4","pins":[],"wert":"M2","x":16.5,"y":14.3,"w":2.2,"h":2.2},{"ref":"J1","pins":[["1","VBAT"],["2","GND"],["3","LIN"],["4","RIN"],["5","VBAT"],["6","PIEPN"]],"wert":"KLEMME_6P","x":-10.95,"y":11.1,"w":21.9,"h":8.6},{"ref":"J2","pins":[["A1","GND"],["A4","VBUS"],["A5","CC1"],["A6","USB_DP"],["A7","USB_DM"],["A9","VBUS"],["B1","GND"],["B4","VBUS"],["B5","CC2"],["B6","USB_DP"],["B7","USB_DM"],["B9","VBUS"],["SH","GND"],["A12","GND"],["B12","GND"]],"wert":"USB-C","x":11.53,"y":-4.02,"w":6.62,"h":9.64},{"ref":"L1","pins":[["1","SW"],["2","3V3"]],"wert":"12uH","x":-17.85,"y":-12.05,"w":3.7,"h":4.1},{"ref":"Q3","pins":[["1","PG"],["2","GND"],["3","PIEPN"]],"wert":"AO3400A","x":-19.17,"y":2.95,"w":3.35,"h":2.5},{"ref":"R1","pins":[["1","3V3"],["2","EN"]],"wert":"10k","x":-12.28,"y":-6.62,"w":0.95,"h":2.45},{"ref":"R13","pins":[["1","CC1"],["2","GND"]],"wert":"5k1","x":15.53,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R14","pins":[["1","CC2"],["2","GND"]],"wert":"5k1","x":18.03,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R15","pins":[["1","LIN_S"],["2","LIN"]],"wert":"47k","x":14.62,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R16","pins":[["1","LIN_S"],["2","GND"]],"wert":"10k","x":11.22,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R17","pins":[["1","RIN_S"],["2","RIN"]],"wert":"47k","x":18.03,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R18","pins":[["1","RIN_S"],["2","GND"]],"wert":"10k","x":16.33,"y":-17.12,"w":0.95,"h":2.45},{"ref":"R19","pins":[["1","VLOG"],["2","UB_S"]],"wert":"47k","x":5.03,"y":2.17,"w":0.95,"h":2.45},{"ref":"R2","pins":[["1","3V3"],["2","BOOT"]],"wert":"10k","x":-12.28,"y":0.58,"w":0.95,"h":2.45},{"ref":"R20","pins":[["1","GND"],["2","UB_S"]],"wert":"10k","x":5.03,"y":5.38,"w":0.95,"h":2.45},{"ref":"R21","pins":[["1","IO2"],["2","3V3"]],"wert":"10k","x":11.22,"y":-13.92,"w":0.95,"h":2.45},{"ref":"R22","pins":[["1","LED_IO"],["2","LED_A"]],"wert":"1k","x":11.22,"y":-7.53,"w":0.95,"h":2.45},{"ref":"R25","pins":[["1","PIEP_IO"],["2","PG"]],"wert":"100R","x":-14.83,"y":4.12,"w":2.45,"h":0.95},{"ref":"R26","pins":[["1","PG"],["2","GND"]],"wert":"100k","x":-11.47,"y":3.78,"w":0.95,"h":2.45},{"ref":"R3","pins":[["1","3V3"],["2","SDA"]],"wert":"4k7","x":-8.47,"y":-0.62,"w":0.95,"h":2.45},{"ref":"R4","pins":[["1","3V3"],["2","SCL"]],"wert":"4k7","x":2.53,"y":-0.62,"w":0.95,"h":2.45},{"ref":"SW1","pins":[["1","EN"],["2","GND"]],"wert":"TASTER","x":-19.2,"y":-6.0,"w":5.2,"h":2.8},{"ref":"SW2","pins":[["1","BOOT"],["2","GND"]],"wert":"TASTER","x":-19.2,"y":-1.6,"w":5.2,"h":2.8},{"ref":"U1","pins":[["1","3V3"],["2","EN"],["7","SDA"],["8","BOOT"],["9","GND"],["10","SCL"],["11","PIEP_IO"],["12","LED_IO"],["13","USB_DM"],["14","USB_DP"],["15","UB_S"],["16","IO2"],["17","RIN_S"],["18","LIN_S"],["19","GND"]],"wert":"ESP32-C3-WROOM-02-N4","x":-9.0,"y":-23.95,"w":18.0,"h":19.5},{"ref":"U2","pins":[["1","GND"],["2","GND"],["3","GND"],["5","3V3"],["6","GND"],["7","GND"],["8","3V3"],["12","3V3"],["13","SCL"],["14","SDA"]],"wert":"LSM6DS3TR-C","x":-3.97,"y":-0.62,"w":2.95,"h":2.45},{"ref":"U3","pins":[["1","CB"],["2","GND"],["3","3V3"],["4","VLOG"],["5","VLOG"],["6","SW"]],"wert":"TPS560430X3F","x":-18.2,"y":-15.8,"w":3.6,"h":2.5}],"klemmen":[{"nr":1,"x":-8.75,"y":13.5},{"nr":2,"x":-5.25,"y":13.5},{"nr":3,"x":-1.75,"y":13.5},{"nr":4,"x":1.75,"y":13.5},{"nr":5,"x":5.25,"y":13.5},{"nr":6,"x":8.75,"y":13.5}],"bahnen":{"F":[[-17.54,-13.6,-18.47,-12.67,0.25],[0.6,1.38,0.6,2.5,0.25],[-16.0,-8.5,-16.0,-6.0,0.25],[3.0,1.42,3.0,2.55,0.25],[-0.9,1.35,-0.55,1.8,0.2],[-2.0,-0.31,-2.0,-1.28,0.25],[-5.6,1.38,-5.6,2.5,0.25],[-3.0,2.1,-3.6,2.75,0.2],[-11.9,-8.25,-10.93,-7.28,0.25],[-1.34,1.35,-0.9,1.35,0.2],[-8.75,-16.9,-10.15,-16.9,0.25],[-11.8,2.62,-12.6,3.42,0.25],[-8.0,1.42,-8.8,2.22,0.25],[-3.0,1.51,-3.0,2.1,0.2],[11.7,-13.53,10.66,-13.96,0.25],[-11.8,-4.58,-11.37,-3.54,0.25],[-11.22,-12.1,-10.1,-12.1,0.25],[-11.5,-5.92,-11.8,-6.22,0.2],[-17.63,-5.4,-17.9,-5.67,0.2],[-14.53,-5.67,-14.91,-5.67,0.2],[-14.91,-5.67,-14.36,-6.22,0.2],[-9.75,-7.67,-9.75,-11.45,0.2],[-17.9,-5.67,-18.67,-5.67,0.2],[-7.99,-11.6,-7.75,-11.84,0.2],[-7.75,-15.4,-8.75,-15.4,0.2],[-11.5,-5.92,-9.75,-7.67,0.2],[-14.91,-5.67,-15.3,-5.67,0.2],[-11.8,-1.03,-10.8,-2.03,0.2],[-7.75,-11.84,-7.75,-15.4,0.2],[-15.57,-5.4,-17.63,-5.4,0.2],[-10.99,-4.65,-10.99,-5.42,0.2],[-15.3,-5.67,-15.57,-5.4,0.2],[-9.75,-11.45,-9.6,-11.6,0.2],[-10.8,-2.03,-10.8,-4.45,0.2],[-14.36,-6.22,-11.8,-6.22,0.2],[-10.99,-5.42,-11.5,-5.92,0.2],[-10.8,-4.45,-10.99,-4.65,0.2],[-9.6,-11.6,-7.99,-11.6,0.2],[-3.0,-0.31,-4.54,-1.86,0.2],[-7.3,-1.86,-7.3,-7.45,0.2],[-7.75,-7.9,-8.75,-7.9,0.2],[-7.3,-0.92,-7.3,-1.86,0.2],[-4.54,-1.86,-7.3,-1.86,0.2],[-8.0,-0.22,-7.3,-0.92,0.2],[-7.3,-7.45,-7.75,-7.9,0.2],[-11.8,0.97,-13.75,-0.97,0.2],[-13.75,-1.28,-14.53,-1.28,0.2],[-8.75,-6.4,-7.75,-6.4,0.2],[-11.8,0.69,-11.8,0.97,0.2],[-13.75,-0.97,-13.75,-1.28,0.2],[-7.75,-3.36,-11.8,0.69,0.2],[-14.53,-1.28,-18.67,-1.28,0.2],[-7.75,-6.4,-7.75,-3.36,0.2],[-8.75,-4.9,-10.35,-4.9,0.4],[-2.0,1.51,-2.37,0.62,0.25],[13.4,-5.51,12.6,-4.72,0.25],[18.5,-7.12,18.5,-8.25,0.25],[-11.0,4.17,-10.57,3.14,0.25],[3.56,7.1,3.15,6.69,0.4],[-11.8,-2.58,-12.23,-3.61,0.25],[-3.66,0.1,-3.66,-0.15,0.4],[-2.15,1.36,-2.0,1.51,0.35],[11.7,-16.72,10.66,-17.16,0.25],[-18.44,5.15,-18.44,6.54,0.25],[16.0,-7.12,16.0,-8.25,0.25],[5.5,7.42,5.5,8.55,0.25],[-18.68,-3.53,-18.68,-2.35,0.25],[18.5,-13.47,17.7,-14.27,0.25],[3.42,6.0,3.7,8.2,0.8],[16.8,-16.72,16.8,-17.85,0.25],[-2.18,1.33,-2.15,1.36,0.4],[-17.54,-14.55,-18.85,-14.55,0.25],[-3.66,-0.15,-3.66,0.85,0.2],[-2.18,1.33,-2.18,1.33,0.4],[-18.68,0.88,-18.68,2.05,0.25],[12.25,4.05,10.98,4.58,0.25],[-14.53,-3.53,-13.44,-3.08,0.25],[-5.6,-0.17,-5.6,-1.3,0.25],[-12.78,-12.1,-13.81,-12.53,0.25],[9.38,8.1,10.5,8.1,0.25],[-3.66,0.35,-4.55,0.35,0.2],[-11.9,-10.15,-12.43,-11.42,0.25],[13.4,-16.67,12.36,-17.11,0.25],[-2.18,1.07,-2.18,1.33,0.4],[12.25,-2.45,10.98,-2.98,0.25],[-2.5,1.51,-2.5,2.47,0.25],[-12.3,-16.67,-13.73,-17.27,0.25],[-2.18,1.33,-2.15,1.36,0.4],[-2.15,1.36,-2.0,1.51,0.35],[0.6,-0.17,0.6,-1.3,0.25],[3.15,6.69,3.15,6.0,0.4],[-14.53,0.88,-13.44,1.32,0.25],[-3.66,0.1,-3.66,0.1,0.4],[2.88,6.0,2.6,8.2,0.8],[1.36,-1.86,3.0,-0.22,0.2],[-2.5,-0.31,-2.5,-0.8,0.2],[-2.26,-1.86,1.36,-1.86,0.2],[3.0,-0.22,7.67,-4.9,0.2],[-2.59,-1.52,-2.26,-1.86,0.2],[-2.59,-0.9,-2.59,-1.52,0.2],[-2.5,-0.8,-2.59,-0.9,0.2],[7.67,-4.9,8.75,-4.9,0.2],[9.75,-6.4,10.27,-5.88,0.2],[8.75,-6.4,9.75,-6.4,0.2],[-14.42,4.74,-14.42,4.6,0.2],[-13.1,6.06,-14.42,4.74,0.2],[10.27,-5.88,10.27,-2.31,0.2],[9.75,-7.9,8.75,-7.9,0.2],[9.75,-7.42,9.75,-7.9,0.2],[11.7,-5.47,9.75,-7.42,0.2],[12.25,1.55,12.96,1.55,0.2],[12.96,1.55,13.27,1.24,0.2],[14.9,-7.23,12.73,-9.4,0.2],[13.27,1.24,13.27,0.55,0.2],[12.73,-9.4,8.75,-9.4,0.2],[13.27,0.55,14.9,-1.08,0.2],[13.27,0.55,12.25,0.55,0.2],[14.9,-1.08,14.9,-7.23,0.2],[11.26,0.75,11.26,0.28,0.2],[7.94,-8.65,12.98,-8.65,0.2],[12.98,-8.65,14.55,-7.08,0.2],[11.56,1.05,11.26,0.75,0.2],[7.75,-10.9,7.75,-8.85,0.2],[14.55,-7.08,14.55,-1.46,0.2],[7.75,-8.85,7.94,-8.65,0.2],[14.55,-1.46,13.04,0.05,0.2],[11.26,0.28,11.49,0.05,0.2],[12.25,1.05,11.56,1.05,0.2],[11.49,0.05,12.25,0.05,0.2],[8.75,-10.9,7.75,-10.9,0.2],[13.04,0.05,12.25,0.05,0.2],[8.75,-12.4,7.75,-12.4,0.2],[7.75,-12.4,7.4,-12.05,0.2],[7.34,-3.52,5.5,-1.68,0.2],[7.85,-5.7,9.51,-5.7,0.2],[8.73,-0.16,7.93,-0.16,0.2],[7.93,-0.16,7.02,0.74,0.2],[7.02,4.25,5.5,5.78,0.2],[9.75,-5.45,9.75,-3.89,0.2],[7.02,0.74,7.02,4.25,0.2],[9.38,-3.52,7.34,-3.52,0.2],[9.75,-3.89,9.38,-3.52,0.2],[9.51,-5.7,9.75,-5.45,0.2],[7.4,-12.05,7.4,-6.15,0.2],[9.38,-3.52,9.38,-0.81,0.2],[9.38,-0.81,8.73,-0.16,0.2],[5.5,-1.68,5.5,2.58,0.2],[7.4,-6.15,7.85,-5.7,0.2],[5.5,5.78,7.83,8.1,0.2],[9.75,-13.9,9.75,-13.82,0.2],[8.75,-13.9,9.75,-13.9,0.2],[9.75,-13.82,11.7,-11.88,0.2],[16.8,-15.08,18.5,-15.08,0.2],[8.75,-15.4,9.75,-15.4,0.2],[9.75,-15.4,10.1,-15.05,0.2],[16.8,-13.62,16.8,-13.99,0.2],[18.5,-11.92,16.8,-13.62,0.2],[10.1,-15.05,10.6,-15.05,0.2],[16.8,-13.99,16.8,-15.08,0.2],[13.35,-15.08,13.4,-15.12,0.2],[13.45,-15.08,13.4,-15.12,0.2],[11.7,-15.08,13.35,-15.08,0.2],[11.7,-15.08,9.88,-16.9,0.2],[15.1,-15.08,13.45,-15.08,0.2],[9.88,-16.9,8.75,-16.9,0.2],[-17.17,-15.86,-17.17,-17.1,0.2],[-17.54,-15.5,-17.17,-15.86,0.2],[-12.92,-14.98,-12.92,-14.35,0.4],[-9.45,2.55,-9.45,-0.8,0.4],[-8.0,4.0,-9.45,2.55,0.4],[-14.73,-13.72,-15.14,-13.72,0.4],[8.2,-2.0,6.39,-0.19,0.4],[-15.26,-13.72,-14.73,-13.72,0.4],[-15.14,-13.72,-15.26,-13.6,0.4],[-5.4,6.0,-7.4,4.0,0.4],[-15.26,-14.55,-15.26,-13.6,0.4],[-7.4,4.0,-8.0,4.0,0.4],[-9.45,-0.8,-7.9,-2.35,0.4],[6.39,-0.19,6.39,3.33,0.4],[0.62,4.22,5.5,4.22,0.4],[-1.15,6.0,-5.4,6.0,0.4],[-12.92,-14.35,-12.3,-13.72,0.4],[-14.73,-13.72,-12.3,-13.72,0.4],[-1.15,6.0,0.62,4.22,0.4],[6.39,3.33,5.5,4.22,0.4],[-15.49,-15.73,-15.62,-15.86,0.4],[-16.34,-14.88,-16.34,-11.84,0.4],[-16.34,-11.84,-16.0,-11.5,0.4],[-15.26,-15.5,-15.49,-15.73,0.4],[-15.49,-15.73,-16.34,-14.88,0.4],[-15.62,-15.86,-15.62,-17.1,0.4],[-7.12,8.0,-6.85,10.0,0.8],[-7.4,8.59,-7.4,8.0,1.0],[-7.68,8.0,-7.95,10.0,0.8],[-6.99,9.0,-7.4,8.59,1.0],[-14.12,3.25,-18.44,3.25,0.2],[-11.55,5.83,-12.78,4.6,0.2],[-12.78,4.6,-14.12,3.25,0.2],[-11.0,5.83,-11.55,5.83,0.2],[-15.79,11.07,-16.56,10.3,0.4],[-16.56,10.3,-16.56,4.2,0.4],[9.96,-0.04,9.1,0.82,0.4],[9.1,1.1,8.2,2.0,0.4],[11.25,3.25,9.1,1.1,0.4],[12.25,-1.65,11.57,-1.65,0.4],[9.1,0.82,9.1,1.1,0.4],[10.34,-0.45,9.96,-0.06,0.4],[10.37,-0.45,10.34,-0.45,0.4],[12.25,3.25,11.25,3.25,0.4],[9.96,-0.06,9.96,-0.04,0.4],[11.57,-1.65,10.37,-0.45,0.4],[16.0,-0.97,12.98,2.05,0.2],[12.98,2.05,12.25,2.05,0.2],[16.0,-5.47,16.0,-0.97,0.2],[18.5,-5.47,19.03,-4.94,0.2],[12.25,-0.95,11.54,-0.95,0.2],[11.54,-0.95,10.61,-0.02,0.2],[10.61,-0.02,10.61,0.2,0.2],[19.03,-4.94,19.03,-0.19,0.2],[15.43,-17.8,15.43,-17.05,0.2],[-1.75,11.26,1.1,8.41,0.2],[15.43,-17.05,15.1,-16.72,0.2],[-1.75,13.5,-1.75,11.26,0.2],[17.04,-5.25,18.41,-3.88,0.2],[17.04,-12.24,17.04,-5.25,0.2],[16.02,-13.26,17.04,-12.24,0.2],[10.78,9.18,6.07,9.18,0.2],[6.07,9.18,1.75,13.5,0.2],[18.5,-16.72,17.8,-16.02,0.2],[16.58,-16.02,16.02,-15.47,0.2],[16.02,-15.47,16.02,-13.26,0.2],[18.41,-3.88,18.41,1.55,0.2],[18.41,1.55,10.78,9.18,0.2],[17.8,-16.02,16.58,-16.02,0.2],[13.36,-7.12,13.4,-7.09,0.2],[11.7,-7.12,13.36,-7.12,0.2]],"B":[[-8.38,6.06,-13.1,6.06,0.2],[-2.73,1.83,-4.15,1.83,0.2],[10.27,-2.31,7.09,0.87,0.2],[7.09,0.87,-1.77,0.87,0.2],[-1.77,0.87,-2.73,1.83,0.2],[-4.15,1.83,-8.38,6.06,0.2],[11.66,-13.99,10.6,-15.05,0.2],[16.8,-13.99,11.66,-13.99,0.2],[-12.92,-14.0,-12.92,-14.98,0.4],[-7.9,-8.98,-12.92,-14.0,0.4],[-7.9,-2.35,-7.9,-8.98,0.4],[8.75,13.5,6.32,11.07,0.4],[6.32,11.07,-15.79,11.07,0.4],[19.03,-0.19,11.0,-0.19,0.2],[11.0,-0.19,10.61,0.2,0.2],[15.39,-6.04,18.31,-8.97,0.2],[13.57,-0.78,15.39,-2.6,0.2],[10.28,-0.78,13.57,-0.78,0.2],[1.1,8.41,10.28,-0.78,0.2],[15.39,-2.6,15.39,-6.04,0.2],[18.31,-14.92,15.43,-17.8,0.2],[18.31,-8.97,18.31,-14.92,0.2]]},"vias":[[-12.6,3.42],[-10.93,-7.28],[0.6,2.5],[-16.0,-6.0],[10.66,-13.96],[3.0,2.55],[-11.37,-3.54],[-0.55,1.8],[-2.0,-1.28],[-8.8,2.22],[-3.6,2.75],[-10.1,-12.1],[-5.6,2.5],[-10.15,-16.9],[-18.47,-12.67],[-3.5,-10.5],[-3.5,4.5],[-3.5,7.5],[-6.5,-16.5],[10.98,-2.98],[-0.14,-10.7],[-9.5,4.5],[8.5,16.5],[-15.5,7.5],[-0.5,-4.5],[14.5,7.5],[10.98,4.58],[17.5,-1.5],[-9.5,16.5],[2.5,16.5],[10.66,-17.16],[-13.44,1.32],[11.5,16.5],[8.5,10.5],[12.6,-4.72],[8.5,4.5],[11.5,-10.5],[14.5,16.5],[16.0,-8.25],[2.5,-4.5],[-6.5,-7.5],[17.5,10.5],[-4.55,0.35],[-6.5,-10.5],[-6.5,16.5],[-3.5,-16.5],[0.6,-1.3],[-15.5,16.5],[-15.5,13.5],[-12.5,16.5],[-10.57,3.14],[-13.81,-12.53],[-0.5,-7.5],[14.5,13.5],[-2.37,0.62],[5.5,-4.5],[18.5,-8.25],[-12.5,13.5],[14.5,-10.5],[0.96,-11.8],[14.5,10.5],[-2.5,2.47],[11.5,13.5],[-18.5,10.5],[2.06,-9.6],[-10.35,-4.9],[5.5,-7.5],[2.5,-16.5],[12.36,-17.11],[2.06,-10.7],[-3.5,16.5],[17.7,-14.27],[-6.5,-13.5],[5.5,8.55],[-18.44,6.54],[-3.5,-4.5],[-13.73,-17.27],[-0.14,-11.8],[-12.43,-11.42],[-0.5,16.5],[0.96,-9.6],[17.5,7.5],[-3.5,-13.5],[10.5,8.1],[11.5,10.5],[0.96,-10.7],[-18.85,-14.55],[-0.5,-13.5],[5.5,16.5],[-0.14,-9.6],[5.5,-13.5],[-0.5,-16.5],[5.5,-10.5],[-3.5,-7.5],[2.06,-11.8],[-9.5,7.5],[-12.5,7.5],[-18.68,2.05],[5.5,-16.5],[-18.68,-2.35],[2.5,-13.5],[-5.6,-1.3],[2.5,-7.5],[2.6,8.2],[-12.23,-3.61],[16.8,-17.85],[-13.44,-3.08],[-6.5,-4.5],[3.7,8.2],[10.27,-2.31],[-13.1,6.06],[16.8,-13.99],[10.6,-15.05],[-12.92,-14.98],[-7.9,-2.35],[-7.95,10.0],[-6.85,10.0],[-15.79,11.07],[19.03,-0.19],[10.61,0.2],[1.1,8.41],[15.43,-17.8]],"verdrahtet":true};
 </script>
 <script>
 (function () {
@@ -1764,32 +1827,69 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   function zeichneTwingo(mx, yy, hw) {
     const d0 = 1 - 1 / (1 + twingo.z * .5), k = hw(d0) / 310;
     g.save(); g.translate(mx(d0) + hw(d0) * .484, yy(d0)); g.scale(k, k);
-    g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(0, 2, 112, 13, 0, 0, 7); g.fill();
-    g.fillStyle = '#0b0d10'; rr(-92, -44, 30, 46, 9); rr(62, -44, 30, 46, 9);       // Räder
-    g.fillStyle = '#1a1e24'; rr(-70, -30, 140, 22, 4);                              // Unterboden
-    const lack = g.createLinearGradient(0, -196, 0, -30); lack.addColorStop(0, '#7fd8c2'); lack.addColorStop(.55, '#4fbfa6'); lack.addColorStop(1, '#2f9a84');
-    g.fillStyle = lack; g.beginPath();                                              // Karosserie: rund und knuffig
+    // Seitenfläche läuft nach vorne links weg: t = Tiefe (0 Heck … 1,3 Bug)
+    const S = (t, y) => [-98 - 64 * t, y * (1 - .2 * t) - 9 * t];
+    const weg = (pkt, zu) => { g.beginPath(); pkt.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (zu !== 0) g.closePath(); };
+    const rad = (t, r) => { const p = S(t, -22), f = 1 - .2 * t;                       // Rad von schräg hinten
+      g.fillStyle = '#0a0c0f'; g.beginPath(); g.ellipse(p[0], p[1], r * .62 * f, r * f, 0, 0, 7); g.fill();
+      g.fillStyle = '#aab4bd'; g.beginPath(); g.ellipse(p[0] - 1.5 * f, p[1], r * .36 * f, r * .6 * f, 0, 0, 7); g.fill();
+      g.fillStyle = '#39424c'; g.beginPath(); g.ellipse(p[0] - 1.5 * f, p[1], r * .13 * f, r * .22 * f, 0, 0, 7); g.fill(); };
+    const sch = g.createRadialGradient(-30, 2, 10, -30, 2, 150); sch.addColorStop(0, 'rgba(0,0,0,.42)'); sch.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sch; g.beginPath(); g.ellipse(-30, 2, 150, 16, 0, 0, 7); g.fill();     // Schatten
+    g.fillStyle = '#0b0d10'; rr(62, -44, 30, 46, 9);                                 // Hinterrad rechts
+    g.fillStyle = '#14181d'; weg([S(0, -30), S(1.3, -30), S(1.3, -8), S(0, -8)]); g.fill();   // Unterboden seitlich
+    // Seite
+    const seite = g.createLinearGradient(-180, -200, -98, -40); seite.addColorStop(0, '#3fae96'); seite.addColorStop(.5, '#2f957f'); seite.addColorStop(1, '#1f7564');
+    g.fillStyle = seite;
+    weg([S(0, -40), S(0, -106), S(.03, -134), S(.1, -184), S(.2, -201), S(.7, -203), S(1.0, -138), S(1.28, -122), S(1.33, -96), S(1.32, -40)]); g.fill();
+    g.fillStyle = '#1b262d'; weg([S(.13, -138), S(.17, -182), S(.24, -192), S(.68, -194), S(.93, -140)]); g.fill();      // Seitenfenster
+    g.fillStyle = 'rgba(190,225,245,.2)'; weg([S(.2, -142), S(.24, -186), S(.4, -188), S(.34, -142)]); g.fill();
+    g.strokeStyle = '#2f957f'; g.lineWidth = 5; weg([S(.55, -193), S(.57, -139)], 0); g.stroke();                            // B-Säule
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1.6; weg([S(.57, -139), S(.58, -52)], 0); g.stroke(); weg([S(.96, -138), S(.98, -60)], 0); g.stroke();   // Türfugen
+    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 2; weg([S(.04, -128), S(1.26, -118)], 0); g.stroke();              // Lichtkante
+    g.fillStyle = '#15191e'; [[.5, -112], [.9, -110]].forEach(q => { const p = S(q[0], q[1]); rr(p[0] - 5, p[1] - 2, 9, 4, 2); });   // Türgriffe
+    g.fillStyle = '#10141a'; [.16, 1.1].forEach(t => { const p = S(t, -24), f = 1 - .2 * t; g.beginPath(); g.ellipse(p[0], p[1], 20 * f, 30 * f, 0, Math.PI, 0); g.fill(); });   // Radhäuser
+    rad(1.1, 24); rad(.16, 25);
+    g.fillStyle = '#2f957f'; { const p = S(.99, -146); g.beginPath(); g.ellipse(p[0] - 7, p[1], 9, 6, -.2, 0, 7); g.fill(); }  // Außenspiegel
+    g.fillStyle = '#ffd98a'; { const p = S(1.3, -112); rr(p[0] - 3, p[1], 7, 12, 3); }                                        // Scheinwerfer blitzt vor
+    g.fillStyle = '#2b333c'; weg([S(0, -62), S(1.33, -62), S(1.33, -38), S(0, -38)]); g.fill();                               // Schweller, Stoßfänger seitlich
+    // Heck
+    g.fillStyle = '#0b0d10'; rr(-92, -44, 30, 46, 9);
+    g.fillStyle = '#1a1e24'; rr(-70, -30, 140, 22, 4);
+    const lack = g.createLinearGradient(-100, -200, 100, -40); lack.addColorStop(0, '#9ae6d2'); lack.addColorStop(.35, '#62cdb4'); lack.addColorStop(.75, '#42b199'); lack.addColorStop(1, '#2c917c');
+    g.fillStyle = lack; g.beginPath();
     g.moveTo(-98, -44); g.lineTo(-100, -104); g.quadraticCurveTo(-98, -124, -86, -134); g.lineTo(-74, -182); g.quadraticCurveTo(-68, -200, -46, -202);
     g.lineTo(46, -202); g.quadraticCurveTo(68, -200, 74, -182); g.lineTo(86, -134); g.quadraticCurveTo(98, -124, 100, -104); g.lineTo(98, -44); g.closePath(); g.fill();
-    g.fillStyle = '#2b3a44'; g.beginPath();                                         // Heckscheibe
+    const rund = g.createLinearGradient(-100, 0, 100, 0); rund.addColorStop(0, 'rgba(0,0,0,.2)'); rund.addColorStop(.16, 'rgba(0,0,0,0)'); rund.addColorStop(.8, 'rgba(0,0,0,0)'); rund.addColorStop(1, 'rgba(0,0,0,.26)');
+    g.fillStyle = rund; g.fill();                                                    // Wölbung zu den Kanten
+    g.fillStyle = '#1f7f6c'; g.beginPath(); g.moveTo(-66, -198); g.quadraticCurveTo(0, -212, 66, -198); g.lineTo(60, -191); g.lineTo(-60, -191); g.closePath(); g.fill();   // Dachspoiler
+    g.fillStyle = '#e23a30'; rr(-16, -196, 32, 4, 2);                                // dritte Bremsleuchte
+    const glas = g.createLinearGradient(0, -190, 0, -134); glas.addColorStop(0, '#16222a'); glas.addColorStop(1, '#3b5361');
+    g.fillStyle = glas; g.beginPath();                                               // Heckscheibe
     g.moveTo(-70, -136); g.lineTo(-61, -180); g.quadraticCurveTo(-58, -190, -46, -190); g.lineTo(46, -190); g.quadraticCurveTo(58, -190, 61, -180); g.lineTo(70, -136); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(190,225,245,.22)'; g.beginPath(); g.moveTo(-60, -140); g.lineTo(-53, -164); g.lineTo(10, -164); g.lineTo(-8, -140); g.closePath(); g.fill();
-    g.fillStyle = '#ffffff'; rr(-58, -189, 116, 21, 4);                             // Aufkleber oben auf der Scheibe
-    g.fillStyle = '#d2232a'; g.font = '800 15.5px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MEI TWINGALE', 0, -178);
-    g.strokeStyle = '#11151a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-6, -138); g.lineTo(34, -150); g.stroke();   // Heckwischer
-    g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-88, -130); g.lineTo(88, -130); g.moveTo(-84, -66); g.lineTo(84, -66); g.stroke();  // Heckklappe
-    const brems = W.ax < -99;
-    [-1, 1].forEach(sd => {                                                         // Rückleuchten
-      g.fillStyle = '#c9261f'; rr(sd * 84 - 11, -124, 22, 44, 7);
-      g.fillStyle = '#ff9f1a'; rr(sd * 84 - 8, -120, 16, 11, 4);
-      g.fillStyle = 'rgba(255,255,255,.75)'; rr(sd * 84 - 8, -92, 16, 8, 3);
+    g.fillStyle = 'rgba(200,232,250,.2)'; g.beginPath(); g.moveTo(-62, -140); g.lineTo(-55, -158); g.lineTo(4, -158); g.lineTo(-14, -140); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(200,232,250,.1)'; g.beginPath(); g.moveTo(22, -140); g.lineTo(38, -158); g.lineTo(50, -158); g.lineTo(36, -140); g.closePath(); g.fill();
+    g.font = '800 17px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';     // Schriftzug frei auf der Scheibe
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText('MEI TWINGALE', 1, -173); g.fillStyle = '#ffffff'; g.fillText('MEI TWINGALE', 0, -174);
+    g.strokeStyle = '#0c1014'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-6, -138); g.lineTo(34, -150); g.stroke();   // Heckwischer
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-88, -130); g.lineTo(88, -130); g.moveTo(-84, -66); g.lineTo(84, -66); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-86, -128); g.lineTo(60, -128); g.stroke();
+    [-1, 1].forEach(sd => {                                                         // Rückleuchten mit Glanz
+      const rl = g.createLinearGradient(0, -124, 0, -80); rl.addColorStop(0, '#f0483c'); rl.addColorStop(1, '#8f1712');
+      g.fillStyle = rl; rr(sd * 84 - 11, -124, 22, 44, 7);
+      g.fillStyle = '#ffab2e'; rr(sd * 84 - 8, -120, 16, 11, 4);
+      g.fillStyle = 'rgba(255,255,255,.8)'; rr(sd * 84 - 8, -92, 16, 8, 3);
+      g.fillStyle = 'rgba(255,255,255,.35)'; rr(sd * 84 - 8, -106, 5, 11, 2);
     });
     g.fillStyle = '#e9eef2'; g.beginPath(); g.arc(0, -116, 8, 0, 7); g.fill();       // Markenzeichen
     g.fillStyle = '#4fbfa6'; g.beginPath(); g.moveTo(0, -122); g.lineTo(4, -116); g.lineTo(0, -110); g.lineTo(-4, -116); g.closePath(); g.fill();
     g.fillStyle = '#f1f4f7'; rr(-40, -104, 80, 22, 3);                              // Kennzeichen
     g.strokeStyle = '#10141a'; g.lineWidth = 1.2; g.strokeRect(-38.5, -102.5, 77, 19);
     g.fillStyle = '#10141a'; g.font = '600 14px "Saira Semi Condensed",sans-serif'; g.textBaseline = 'alphabetic'; g.fillText('FE MAXI 1', 0, -88);
-    g.fillStyle = '#39424c'; rr(-102, -66, 204, 26, 9);                             // Stoßfänger
+    const stf = g.createLinearGradient(0, -66, 0, -40); stf.addColorStop(0, '#4a5560'); stf.addColorStop(1, '#262d35');
+    g.fillStyle = stf; rr(-102, -66, 204, 26, 9);                                   // Stoßfänger
+    g.fillStyle = 'rgba(255,255,255,.14)'; rr(-94, -64, 188, 3, 2);
+    g.fillStyle = '#c0392f'; rr(-86, -56, 16, 6, 3); rr(70, -56, 16, 6, 3);         // Rückstrahler
     g.fillStyle = '#7b8792'; rr(46, -40, 16, 6, 3);                                 // Auspuff
     g.restore();
   }
@@ -1968,13 +2068,24 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   }
 
   // ---- Platine und Oszilloskop: Spannungen an Klemmen und Messpunkten
-  let S;
-  const P = MaxiPlatine(MAXI_PLATINE, {onTeil: r => S.markiere(r), onGruppe: i => S.gruppe(i), onHover: (r, an) => S.hover(r, an), onZeig: r => S.zeig(r), onErkl: r => { S.markiere(r); E.zeige(r); }});
-  let E;
-  S = MaxiSchaltplan(MAXI_PLATINE, {onTeil: r => { P.waehleTeil(r, 1); E.zeige(r); }, onHover: (r, an) => P.hover(r, an), onZeig: () => P.zeig()});
-  E = MaxiErklaerung(MAXI_PLATINE, {block: r => S.block(r), onTeil: r => { P.waehleTeil(r, 1); S.markiere(r); }});
+  let P, S, E, platM = null;
+  const PINFO = ['<b>So wird gemessen</b><p>Die schwarze Strippe liegt auf GND, die rote auf L OUT. Fahr „Links abbiegen“: Das Multimeter springt im Blinktakt zwischen 0 V und Bordspannung. Tippe mit Rot auf L IN: Dort bleibt das Schaltersignal, auch wenn die Box schon abgeschaltet hat.</p><small>Das Oszilloskop daneben zeigt denselben Punkt als Kurve.</small>',
+    '<b>So wird gemessen</b><p>Die schwarze Strippe liegt auf GND, die rote auf L. Fahr „Links abbiegen“: Das Multimeter springt im Blinktakt zwischen 0 V und Bordspannung. Die Box schaltet hier nichts, sie misst nur mit. Tippe mit Rot auf PIEP−: Piepst die Box, fällt die Spannung dort auf fast 0 V.</p><small>Das Oszilloskop daneben zeigt denselben Punkt als Kurve.</small>'];
+  function bauePlatine(m) {                                // Platine, Schaltplan und Erklärseiten zur gewählten Variante
+    if (platM === m) return; platM = m;
+    maxiVariante(m);
+    const PD = m ? MAXI_PLATINE_M : MAXI_PLATINE;
+    P = MaxiPlatine(PD, {onTeil: r => S.markiere(r), onGruppe: i => S.gruppe(i), onHover: (r, an) => S.hover(r, an), onZeig: r => S.zeig(r), onErkl: r => { S.markiere(r); E.zeige(r); }});
+    S = MaxiSchaltplan(PD, {onTeil: r => { P.waehleTeil(r, 1); E.zeige(r); }, onHover: (r, an) => P.hover(r, an), onZeig: () => P.zeig()});
+    E = MaxiErklaerung(PD, {block: r => S.block(r), onTeil: r => { P.waehleTeil(r, 1); S.markiere(r); }});
+    $('pinfo').innerHTML = PINFO[m ? 1 : 0];
+    $('pcb').setAttribute('aria-label', m ? 'Mithör-Platine von oben mit nummerierten Bauteilgruppen und den Leitungen zu Zündung, Masse, den beiden Blinkerleitungen und dem Piepser' : 'Platine von oben mit nummerierten Bauteilgruppen und den Leitungen zu Zündung, Masse, Blinkerschalter, Lampen, Hupe und Piepser');
+    document.querySelectorAll('#box .kl').forEach((e, i) => e.hidden = !!m && i >= 4 && i <= 6);
+    [2, 3].forEach(i => { const e = $('kl' + i); e.childNodes[1].nodeValue = m ? 'LR'[i - 2] : KL[i][0]; e.querySelector('small').textContent = m ? 'Leitung' : 'Schalter'; });
+  }
+  bauePlatine(einfach);
   function messwerte() {
-    const z = L.z, ub = W.ub - .12 * (z.lampL + z.lampR) - (z.hupe ? .3 : 0), geber = (W.t * 1.4 % 1) < .5;
+    const z = L.z, ub = W.ub - .12 * (z.lampL + z.lampR) - (z.hupe ? .3 : 0), geber = cfg.modus === 2 ? !!L.z.blink : (W.t * 1.4 % 1) < .5;
     const lin = W.schalter === 1 && geber ? ub - .2 : 0, rin = W.schalter === 2 && geber ? ub - .2 : 0;
     return [ub, 0, lin, rin, z.lampL ? ub - .15 : 0, z.lampR ? ub - .15 : 0,
       z.hupe ? .12 : ub, ub, z.piep ? .06 : ub, 3.3, z.lampL ? 3.3 : 0, z.lampR ? 3.3 : 0, (z.lampL + z.lampR) * 1.30, W.gz, W.lean,
@@ -2013,12 +2124,12 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     else if (z.aktiv && !z.fahrt && cfg.nur_fahrt) t = 'Stillstand: Blinkzeit angehalten';
     else if (z.aktiv && z.inKurve) t = 'Kurve erkannt';
     else if (z.aktiv) t = 'Blinkt ' + (z.aktiv === 1 ? 'links' : 'rechts') + ' · ' + z.tBlink.toFixed(0) + ' s · ' + z.nBlink + ' ×';
-    einfachAnzeige();
+    einfachAnzeige(); bauePlatine(einfach);
     $('sch').classList.toggle('zurueck', !szen && !!z.gesperrt && z.aktiv !== 3);
     $('mitte').hidden = !(!szen && z.gesperrt && z.aktiv !== 3);
     m.textContent = t; m.classList.toggle('am', !!am);
     const blinkIn = (W.t * 1.4 % 1) < .5;                                         // der alte Blinkgeber taktet das Schaltersignal
-    kl(0, 1); kl(1, 1); kl(2, W.schalter === 1 && blinkIn); kl(3, W.schalter === 2 && blinkIn);
+    kl(0, 1); kl(1, 1); kl(2, einfach ? motLampe(1) : W.schalter === 1 && blinkIn); kl(3, einfach ? motLampe(2) : W.schalter === 2 && blinkIn);
     kl(4, z.lampL); kl(5, z.lampR); kl(6, z.hupe); kl(7, 1); kl(8, z.piep);
     if (ac && gP) { gP.gain.setTargetAtTime(z.piep ? .05 : 0, ac.currentTime, .004); gH.gain.setTargetAtTime(z.hupe ? .09 : 0, ac.currentTime, .01); }
     P.zeichnen(z, messwerte(), W.schalter); E.live(z, messwerte());

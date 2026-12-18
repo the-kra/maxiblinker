@@ -21,7 +21,10 @@ a{color:var(--amber)}
 .top small{font:600 12px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:var(--amber);display:block}
 .top h1{font:700 30px/1.1 var(--disp);margin:2px 0 0}
 .top p{margin:0;color:var(--mut);flex:1 1 300px;max-width:60ch}
-.nav{margin-left:auto;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;font:600 13px var(--disp);letter-spacing:.06em;text-decoration:none;color:var(--text)}
+.gvar{margin-left:auto;display:flex;gap:4px;padding:4px;border:1px solid var(--line);background:var(--panel);border-radius:12px}
+.gvar a{padding:7px 12px;border-radius:8px;font:600 13px var(--disp);letter-spacing:.04em;text-decoration:none;color:var(--mut)}
+.gvar a[aria-current]{background:var(--amber);color:#1a1200}
+.nav{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;font:600 13px var(--disp);letter-spacing:.06em;text-decoration:none;color:var(--text)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .card h2{font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
@@ -50,7 +53,9 @@ dt{color:var(--mut)} dd{margin:0;text-align:right;font-variant-numeric:tabular-n
   <header class="top">
     <div><small>kranzlab</small><h1>Maxi-Blinker Mithören · Gehäuse</h1></div>
     <p>Platine und Gehäuse im Maßstab. Mit der Maus oder dem Finger drehen, mit dem Regler auseinanderziehen, Teile in der Liste antippen.</p>
+    <nav class="gvar" aria-label="Gehäuse wählen"><a href="gehaeuse.html">In der Leitung</a><a href="gehaeuse_mithoer.html">Nur mithören</a><a href="gehaeuse_einfach.html">Maxis Schaltung</a></nav>
     <a class="nav" href="index.html">Zur Simulation</a>
+    <script>document.querySelectorAll('.gvar a').forEach(function (a) { var d = location.pathname.split('/').pop() || ''; if (d.indexOf(a.getAttribute('href').replace('.html', '')) === 0 && (d === a.getAttribute('href') || d.replace('.html', '') === a.getAttribute('href').replace('.html', ''))) a.setAttribute('aria-current', 'page'); });</script>
   </header>
   <div class="grid">
     <div class="card buehne" id="buehne">
