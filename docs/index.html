@@ -801,6 +801,10 @@ const MAXI_SZENARIEN = {
   abbiegen: {erwartet: ["Blinker rechts blinkt, kein Piepser.", "In der Kurve meldet die Box „Kurve erkannt“.", "Kurz nach dem Aufrichten und Gasgeben, nach rund 9 s, schaltet sie ab: „Kurve fertig“.", "Der Schalter ist noch eingerastet. Die Box bleibt gesperrt, bis er einmal in der Mitte war."],
     name: 'Rechts abbiegen', text: 'Blinker rechts, bremsen, 90° abbiegen, Gas geben. Der Schalter bleibt eingerastet.',
     start: {v: 50}, ablauf: [[0.5, {schalter: 2}], [1.5, {v: 20}], [4.5, {lean: -15}], [7.9, {lean: 0, v: 55}], [14, {ende: 1}]]},
+  ueberholen: {erwartet: ["Blinker links blinkt, Maxi schert aus.", "Auf der linken Spur, nach rund 6 s, schaltet die Box ab: „Spurwechsel fertig“.", "Maxi gibt Gas, zieht am Twingo vorbei, stellt den Schalter auf Mitte und blinkt rechts.", "Wieder eingeschert schaltet die Box nach rund 14 s erneut ab."],
+    name: 'Überholen', text: 'Vorne zuckelt ein Renault Twingo mit 50 km/h. Blinker links, ausscheren, Gas, vorbei, Blinker rechts, wieder einscheren.',
+    start: {v: 70}, ablauf: [[0.5, {schalter: 1}], [2.0, {lean: 7, quer: 1}], [3.3, {lean: -3}], [6.1, {lean: 0}], [6.4, {v: 100}], [7.6, {schalter: 0}],
+      [8.6, {schalter: 2}], [10.0, {lean: -7, quer: 0}], [11.3, {lean: 3}], [14.1, {lean: 0, v: 80}], [19, {ende: 1}]]},
   spur: {erwartet: ["Blinker links blinkt, das Motorrad wechselt auf die linke Spur.", "Nach dem Zurücklenken, nach rund 6 s, schaltet die Box ab: „Spurwechsel fertig“.", "Der Fahrer stellt den Schalter auf Mitte und dann nach rechts: Blinker rechts blinkt.", "Zurück auf der rechten Spur schaltet die Box wieder ab, nach rund 14 s."],
     name: 'Spurwechsel', text: 'Bei 80 km/h von der rechten auf die linke Spur und wieder zurück. Die Box schaltet den Blinker nach jedem Wechsel selbst ab.',
     start: {v: 80}, ablauf: [[0.5, {schalter: 1}], [2.0, {lean: 7, quer: 1}], [3.3, {lean: -3}], [6.1, {lean: 0}], [7.6, {schalter: 0}],
@@ -1485,13 +1489,14 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     b.onclick = () => startSz(k); szEl.appendChild(b);
   });
   function markSz() { szEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === szen)); }
-  let ampel = null;
+  let ampel = null, twingo = null;
   function startSz(k) {
     const s = MAXI_SZENARIEN[k]; szen = k; szI = 0; szT = 0; markSz(); $('sztext').textContent = s.text;
     $('szerw').hidden = false; $('szerw-l').innerHTML = ''; s.erwartet.forEach(x => { const li = document.createElement('li'); li.textContent = x; $('szerw-l').appendChild(li); });
     setSch(0); L.schritt(0.02, W.sensor()); L.z.aktiv = 0; L.z.grund = ''; L.z.gesperrt = 0;
     W.v = s.start.v / 3.6; W.vSoll = s.start.v; W.lean = 0; W.leanSoll = 0; inL.value = 0; W.quer = 0; W.querSoll = 0;
     ampel = k === 'ampel' ? {weg: W.weg + 7, phase: 0} : null;
+    twingo = k === 'ueberholen' ? {z: 5} : null; if (twingo) gegen = null;
     log('Szenario: ' + s.name);
   }
   function stopSz() { W.bremse = 3.5; if (szen) { szen = null; markSz(); } }
@@ -1549,8 +1554,9 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
   let gegen = null, gegenT = 3;
   const GEGEN_FARBEN = ['#c8372d', '#2d6fc8', '#e0a11b', '#2f9e6b'];
   function gegenSchritt(dt) {
+    if (twingo) { twingo.z -= (W.v - 13.9) * dt / 9; if (twingo.z < -.75 || twingo.z > 16) twingo = null; }
     if (gegen) { gegen.z -= (W.v + 17) * dt / 9; if (gegen.z < -.62) { gegen = null; gegenT = 5 + Math.random() * 6; } }
-    else if (W.v > 5 && szen !== 'spur' && W.quer < .05) { gegenT -= dt; if (gegenT <= 0) gegen = {z: 13, farbe: GEGEN_FARBEN[Math.floor(Math.random() * 4)]}; }
+    else if (W.v > 5 && szen !== 'spur' && !twingo && W.quer < .05) { gegenT -= dt; if (gegenT <= 0) gegen = {z: 13, farbe: GEGEN_FARBEN[Math.floor(Math.random() * 4)]}; }
   }
   function zeichneGegen(mx, yy, hw) {
     const d0 = 1 - 1 / (1 + gegen.z * .5), k = hw(d0) / 310 * .92, gruss = gegen.z < 7;
@@ -1576,6 +1582,39 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     g.fillStyle = gegen.farbe; g.beginPath(); g.arc(0, -282, 27, 0, 7); g.fill();   // Helm mit Visier
     g.fillStyle = '#0f1318'; rr(-19, -292, 38, 17, 7);
     g.fillStyle = 'rgba(255,255,255,.5)'; rr(-13, -289, 12, 3, 1.5);
+    g.restore();
+  }
+  // Renault Twingo von hinten, zuckelt auf der rechten Spur
+  function zeichneTwingo(mx, yy, hw) {
+    const d0 = 1 - 1 / (1 + twingo.z * .5), k = hw(d0) / 310;
+    g.save(); g.translate(mx(d0) + hw(d0) * .484, yy(d0)); g.scale(k, k);
+    g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(0, 2, 112, 13, 0, 0, 7); g.fill();
+    g.fillStyle = '#0b0d10'; rr(-92, -44, 30, 46, 9); rr(62, -44, 30, 46, 9);       // Räder
+    g.fillStyle = '#1a1e24'; rr(-70, -30, 140, 22, 4);                              // Unterboden
+    const lack = g.createLinearGradient(0, -196, 0, -30); lack.addColorStop(0, '#7fd8c2'); lack.addColorStop(.55, '#4fbfa6'); lack.addColorStop(1, '#2f9a84');
+    g.fillStyle = lack; g.beginPath();                                              // Karosserie: rund und knuffig
+    g.moveTo(-98, -44); g.lineTo(-100, -104); g.quadraticCurveTo(-98, -124, -86, -134); g.lineTo(-74, -182); g.quadraticCurveTo(-68, -200, -46, -202);
+    g.lineTo(46, -202); g.quadraticCurveTo(68, -200, 74, -182); g.lineTo(86, -134); g.quadraticCurveTo(98, -124, 100, -104); g.lineTo(98, -44); g.closePath(); g.fill();
+    g.fillStyle = '#2b3a44'; g.beginPath();                                         // Heckscheibe
+    g.moveTo(-70, -136); g.lineTo(-61, -180); g.quadraticCurveTo(-58, -190, -46, -190); g.lineTo(46, -190); g.quadraticCurveTo(58, -190, 61, -180); g.lineTo(70, -136); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(190,225,245,.22)'; g.beginPath(); g.moveTo(-60, -140); g.lineTo(-53, -164); g.lineTo(10, -164); g.lineTo(-8, -140); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff'; rr(-58, -189, 116, 21, 4);                             // Aufkleber oben auf der Scheibe
+    g.fillStyle = '#d2232a'; g.font = '800 15.5px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MEI TWINGALE', 0, -178);
+    g.strokeStyle = '#11151a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-6, -138); g.lineTo(34, -150); g.stroke();   // Heckwischer
+    g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-88, -130); g.lineTo(88, -130); g.moveTo(-84, -66); g.lineTo(84, -66); g.stroke();  // Heckklappe
+    const brems = W.ax < -99;
+    [-1, 1].forEach(sd => {                                                         // Rückleuchten
+      g.fillStyle = '#c9261f'; rr(sd * 84 - 11, -124, 22, 44, 7);
+      g.fillStyle = '#ff9f1a'; rr(sd * 84 - 8, -120, 16, 11, 4);
+      g.fillStyle = 'rgba(255,255,255,.75)'; rr(sd * 84 - 8, -92, 16, 8, 3);
+    });
+    g.fillStyle = '#e9eef2'; g.beginPath(); g.arc(0, -116, 8, 0, 7); g.fill();       // Markenzeichen
+    g.fillStyle = '#4fbfa6'; g.beginPath(); g.moveTo(0, -122); g.lineTo(4, -116); g.lineTo(0, -110); g.lineTo(-4, -116); g.closePath(); g.fill();
+    g.fillStyle = '#f1f4f7'; rr(-40, -104, 80, 22, 3);                              // Kennzeichen
+    g.strokeStyle = '#10141a'; g.lineWidth = 1.2; g.strokeRect(-38.5, -102.5, 77, 19);
+    g.fillStyle = '#10141a'; g.font = '600 14px "Saira Semi Condensed",sans-serif'; g.textBaseline = 'alphabetic'; g.fillText('FE MAXI 1', 0, -88);
+    g.fillStyle = '#39424c'; rr(-102, -66, 204, 26, 9);                             // Stoßfänger
+    g.fillStyle = '#7b8792'; rr(46, -40, 16, 6, 3);                                 // Auspuff
     g.restore();
   }
   function zeichne() {
@@ -1646,6 +1685,7 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
       const z0 = i + 1 - pp, d0 = 1 - 1 / (1 + z0 * .5), sc = hw(d0) / 310;
       [-1, 1].forEach(sd => { const x = mx(d0) + sd * hw(d0) * 1.07, y = yy(d0); g.fillStyle = '#f7f9fa'; g.fillRect(x - 3 * sc, y - 46 * sc, 6 * sc, 46 * sc); g.fillStyle = sd < 0 ? '#1d2228' : '#e23a24'; g.fillRect(x - 3 * sc, y - 40 * sc, 6 * sc, 9 * sc); });
     }
+    if (twingo) zeichneTwingo(mx, yy, hw);
     if (gegen) zeichneGegen(mx, yy, hw);
     if (W.v > 14) {                                                               // Fahrtwind-Striche ab etwa 50 km/h
       g.strokeStyle = 'rgba(255,255,255,' + Math.min(.4, (W.v - 14) / 60) + ')'; g.lineWidth = 2;
@@ -1672,20 +1712,23 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     for (let k = 0; k < 7; k++) { const y = -104 + k * 15 + ((W.weg * 9) % 15); if (y > -6) continue; g.beginPath(); g.moveTo(-17, y); g.lineTo(-4, y + 7); g.moveTo(17, y); g.lineTo(4, y + 7); g.stroke(); }
     // Schwinge und Kennzeichenträger
     g.fillStyle = '#1b2027'; rr(-34, -76, 10, 46, 4);
-    g.strokeStyle = '#1b2027'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -142); g.lineTo(0, -122); g.stroke();
+    g.fillStyle = '#1b2027'; g.beginPath(); g.moveTo(-16, -150); g.lineTo(16, -150); g.lineTo(27, -119); g.lineTo(-27, -119); g.closePath(); g.fill();   // Kennzeichenhalter am Heck
+    g.strokeStyle = '#1b2027'; g.lineCap = 'round';
     g.lineWidth = 4; g.beginPath(); g.moveTo(-30, -117); g.lineTo(-58, -124); g.moveTo(30, -117); g.lineTo(58, -124); g.stroke();
     led(-70, -127, 26, 8, L.z.lampL, .22); led(70, -127, 26, 8, L.z.lampR, -.22);   // hintere Blinker
     g.fillStyle = '#f1f4f7'; rr(-31, -124, 62, 30, 3);
     g.strokeStyle = '#10141a'; g.lineWidth = 1.5; g.strokeRect(-29.5, -122.5, 59, 27);
-    g.fillStyle = '#10141a'; g.font = '600 13px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('FE-MAXI 1', 0, -104);
-    // Beine: Knie außen, Stiefel auf den Rasten
-    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.fillStyle = '#10141a'; g.font = '600 13px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('FE MAXI 1', 0, -104);
+    // Beine von hinten: Oberschenkel zeigen nach vorn, sichtbar sind Gesaess, Waden und Stiefel auf den Rasten
     [-1, 1].forEach(sd => {
-      g.strokeStyle = '#1d232b'; g.lineWidth = 27; g.beginPath(); g.moveTo(sd * 24, -176); g.lineTo(sd * 62, -138); g.stroke();      // Oberschenkel
-      g.strokeStyle = '#232a33'; g.lineWidth = 22; g.beginPath(); g.moveTo(sd * 62, -138); g.lineTo(sd * 52, -86); g.stroke();       // Unterschenkel
-      g.fillStyle = '#39424e'; g.beginPath(); g.ellipse(sd * 64, -140, 10, 13, sd * .5, 0, 7); g.fill();                              // Knieschleifer
-      g.fillStyle = '#0e1115'; rr(sd * 52 - 12, -92, 24, 34, 7);                                                                     // Stiefel
-      g.fillStyle = '#3a424d'; rr(sd * 52 - 15, -64, 30, 5, 2);                                                                      // Fußraste
+      g.fillStyle = '#1b2129'; g.beginPath(); g.ellipse(sd * 41, -172, 23, 21, 0, 0, 7); g.fill();                                  // Huefte und Oberschenkelansatz
+      const wade = g.createLinearGradient(sd * 32, 0, sd * 68, 0); wade.addColorStop(0, '#1a2028'); wade.addColorStop(.55, '#2f3945'); wade.addColorStop(1, '#1a2028');
+      g.fillStyle = wade; g.beginPath(); g.moveTo(sd * 33, -172); g.quadraticCurveTo(sd * 31, -122, sd * 39, -86); g.lineTo(sd * 60, -86);
+      g.quadraticCurveTo(sd * 70, -128, sd * 63, -176); g.closePath(); g.fill();                                                   // Wade
+      g.fillStyle = '#0e1115'; rr(sd * 50 - 13, -96, 26, 40, 8);                                                                   // Stiefelschaft und Ferse
+      g.fillStyle = '#39424e'; rr(sd * 50 - 8, -92, 16, 5, 2.5);                                                                   // Schnalle
+      g.fillStyle = '#05070a'; rr(sd * 50 - 13, -62, 26, 7, 3);                                                                    // Sohle
+      g.fillStyle = '#4a535f'; rr(sd * 50 - 4, -57, sd * 22 + 4 - (sd < 0 ? 4 : 0), 5, 2);                                         // Fussraste
     });
     // Heck: schlank und spitz, mit LED-Rücklicht
     const heck = g.createLinearGradient(0, -196, 0, -140); heck.addColorStop(0, LACK); heck.addColorStop(1, LACK2);
@@ -1696,11 +1739,15 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     // Tankflanken neben der Hüfte
     g.fillStyle = LACK2; g.beginPath(); g.moveTo(-36, -196); g.lineTo(-60, -214); g.lineTo(-56, -238); g.lineTo(-34, -226); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(36, -196); g.lineTo(60, -214); g.lineTo(56, -238); g.lineTo(34, -226); g.closePath(); g.fill();
-    // Lenker, Spiegel, vordere Blinker
-    g.strokeStyle = '#20262e'; g.lineWidth = 7; g.beginPath(); g.moveTo(-112, -230); g.lineTo(112, -230); g.stroke();
-    g.lineWidth = 4; g.beginPath(); g.moveTo(-98, -232); g.lineTo(-120, -268); g.moveTo(98, -232); g.lineTo(120, -268); g.stroke();
-    [-1, 1].forEach(sd => { g.save(); g.translate(sd * 128, -276); g.rotate(sd * -.18); g.fillStyle = '#1a1f26'; rr(-21, -11, 42, 22, 8); g.fillStyle = '#7fa6c9'; rr(-17, -8, 34, 16, 6); g.fillStyle = 'rgba(255,255,255,.35)'; rr(-14, -6, 14, 5, 2.5); g.restore(); });
-    led(-124, -216, 24, 8, L.z.lampL, -.3); led(124, -216, 24, 8, L.z.lampR, .3);
+    // Lenker mit kleinen Lenkerendenblinkern und nach unten haengenden Lenkerendenspiegeln
+    g.strokeStyle = '#20262e'; g.lineWidth = 7; g.beginPath(); g.moveTo(-114, -230); g.lineTo(114, -230); g.stroke();
+    [-1, 1].forEach(sd => {
+      g.strokeStyle = '#161a20'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(sd * 117, -228); g.lineTo(sd * 123, -214); g.stroke();
+      g.fillStyle = '#12161b'; g.beginPath(); g.ellipse(sd * 126, -203, 13, 11, sd * .25, 0, 7); g.fill();
+      g.fillStyle = '#86aed0'; g.beginPath(); g.ellipse(sd * 126, -203, 10, 8, sd * .25, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(sd * 123, -206, 4.5, 2.5, sd * .25, 0, 7); g.fill();
+    });
+    led(-124, -231, 13, 8, L.z.lampL, 0); led(124, -231, 13, 8, L.z.lampR, 0);
     // Arme
     [-1, 1].forEach(sd => {
       g.strokeStyle = '#27303b'; g.lineWidth = 24; g.beginPath(); g.moveTo(sd * 50, -268); g.lineTo(sd * 80, -246); g.stroke();
