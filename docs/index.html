@@ -1743,9 +1743,9 @@ const MAXI_PLATINE = {"rand":[-20.05,-24.05,20.05,22.75],"teile":[{"ref":"C1","p
     g.strokeStyle = '#20262e'; g.lineWidth = 7; g.beginPath(); g.moveTo(-114, -230); g.lineTo(114, -230); g.stroke();
     [-1, 1].forEach(sd => {
       g.strokeStyle = '#161a20'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(sd * 117, -228); g.lineTo(sd * 123, -214); g.stroke();
-      g.fillStyle = '#12161b'; g.beginPath(); g.ellipse(sd * 126, -203, 13, 11, sd * .25, 0, 7); g.fill();
-      g.fillStyle = '#86aed0'; g.beginPath(); g.ellipse(sd * 126, -203, 10, 8, sd * .25, 0, 7); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(sd * 123, -206, 4.5, 2.5, sd * .25, 0, 7); g.fill();
+      g.save(); g.translate(sd * 127, -203); g.rotate(sd * .2); g.transform(1, 0, sd * -.22, 1, 0, 0);                     // eckiger Spiegel, leicht schraeg geschnitten
+      g.fillStyle = '#12161b'; rr(-15, -10, 30, 20, 3); g.fillStyle = '#86aed0'; rr(-12.5, -7.5, 25, 15, 1.5);
+      g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(-11, -6); g.lineTo(-1, -6); g.lineTo(-7, 4); g.lineTo(-11, 4); g.closePath(); g.fill(); g.restore();
     });
     led(-124, -231, 13, 8, L.z.lampL, 0); led(124, -231, 13, 8, L.z.lampR, 0);
     // Arme
