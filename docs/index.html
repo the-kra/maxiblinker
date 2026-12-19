@@ -1951,6 +1951,28 @@ const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1",
       oval('#121821',u,v,r*1.03,r*1.18);oval('#39404a',u-r*.15,v-r*.32,r*.72,r*.45);
       for(let j of [.28,1.22])p('#10141b',`M${u} ${v}l${-j*r*2} ${(3.2-j)*r}`,r*.5)
     }
+    // Hinterrad: Lauffläche neu zeichnen, das Profil läuft mit dem Tempo nach oben (Rad von hinten gesehen)
+    let dreh=0;
+    const reifenForm=new Path2D('M416 1040C416 975 460 952 512 952C564 952 608 975 608 1040L608 1470C608 1515 570 1531 512 1531C454 1531 416 1515 416 1470Z');
+    function reifen(dt){
+      const om=W.v/.32, n=10, st=2*Math.PI/n, sp=clamp(om/70);
+      dreh=mod(dreh+9*Math.tanh(om/9)*dt,st);              // sichtbare Drehung gedeckelt, sonst flimmert das Profil
+      c.save();c.clip(reifenForm);
+      box(H(416,608,'#121214','#2e2e31','#434346','#3b3b3e','#2c2c2f','#131315'),410,945,205,592);
+      box(V(952,1531,'#00000070','#00000000','#00000000','#00000018','#00000090'),410,945,205,592);
+      c.lineCap='round';
+      const len=.42+sp*.3;
+      for(let i=-2;i<n/2+1;i++)for(const s of [-1,1]){
+        const t0=-Math.PI/2+i*st+dreh+(s>0?st/2:0);let q=new Path2D(),k=0,mid=0;
+        for(let j=0;j<=8;j++){const u=j/8,th=t0+u*len;if(th<-1.52||th>1.52)continue;
+          q.lineTo(512+s*(88-u*64-8*u*(1-u)),1241-290*Math.sin(th));k++;mid=th}
+        if(k<2)continue;
+        const al=(.95-.3*sp)*Math.pow(Math.cos(mid-len*.4),.7);
+        p('rgba(6,6,8,'+al+')',q,10-2*sp);
+      }
+      if(sp>.05)for(let i=0;i<9;i++)box('rgba(255,255,255,'+(.035*sp)+')',428+i*21+((i*37)%9),952,3,580);   // Laufstreifen bei Tempo
+      c.restore()
+    }
     function rider(weg,speed){
       const dt=Math.max(0,Math.min(.1,W.t+rest-last));last=W.t+rest;
       feder+=(Math.max(-7,Math.min(11,-W.ax*21))-feder)*(1-Math.exp(-dt*11));
@@ -1961,7 +1983,7 @@ const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1",
       c.rotate(-a);c.scale(.176,.176-(feder*.42+bob*.62)/1536);c.translate(-512,-1536);
       c.save();const mask=new Path2D(bereich);mask.addPath(kopf);
       if(hand>.025)mask.addPath(armLinks);
-      c.clip(mask,'evenodd');c.drawImage(maxi,0,0,1024,1536);c.restore();
+      c.clip(mask,'evenodd');c.drawImage(maxi,0,0,1024,1536);c.restore();reifen(dt);
       if(hand>.025){
         box('#121418',149,581,161,22,10);
         p('#252b34','M132 498L218 544',15);
