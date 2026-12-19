@@ -2012,14 +2012,15 @@ const MAXI_PLATINE_M = {"rand":[-20.05,-24.05,20.05,18.05],"teile":[{"ref":"C1",
       for(let x of [201,322])glow(x,505,115,'#fffadaaf');
       c.restore()
     }
+    const TEMPO=2.3;                                   // Bildbewegung der Straße gegenüber der echten Strecke, damit die Fahrt nach Tempo aussieht
     function draw(){
       if(!maxi.naturalWidth||!atlas.naturalWidth||!berg.naturalWidth||!heck.naturalWidth||!twingoBild.naturalWidth){panorama(0);return}
       const weg=W.weg+W.v*rest,speed=clamp(W.v/30),kr=Math.max(-1,Math.min(1,W.gz/32)),offset=222*(1-2*W.quer);
       const hw=d=>460-455*d,yy=d=>CH-d*(CH-HOR),mx=d=>480-camera()*(1-d)+(twingo?108*d*(1-W.quer):0)-kr*d*d*316-offset*hw(d)/460;
       c.save();c.lineJoin=c.lineCap='round';c.translate(480,285+speed*.85*Math.sin(weg*1.5));c.scale(1.007,1.007);c.translate(-480,-285);
-      panorama(-5*(W.kurs+W.gz*rest));land(mx,yy,hw,weg,speed);
+      panorama(-5*(W.kurs+W.gz*rest));land(mx,yy,hw,weg*TEMPO,speed);
       if(ampel&&ampel.weg-W.weg> -1.5){
-        let z=Math.max(0,ampel.weg-weg),d=1-1/(1+z*.28/12),k=hw(d)/460;
+        let z=Math.max(0,ampel.weg-weg)*TEMPO,d=1-18/(18+z),k=hw(d)/460;
         box('#faf9ee',mx(d)+18*k,yy(d)-5*k,409*k,9*k);
         c.save();c.translate(mx(d)+hw(d)*1.035,yy(d));c.scale(k,k);
         box(H(-6,6,'#526270','#d2dddf','#283344'),-6,-322,12,322);
