@@ -323,6 +323,13 @@ html{scroll-behavior:smooth}
 @media (max-width:980px){.grid{grid-template-columns:1fr}.handyw{position:static;max-width:400px;margin:0 auto;width:100%}.zwei{grid-template-columns:1fr}}
 @media (max-width:760px){.sz{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.sz{grid-template-columns:repeat(2,1fr)}.fahrer{grid-template-columns:1fr}.box{grid-template-columns:repeat(3,1fr)}.top h1{font-size:25px}.hud{font-size:26px}}
+.stand .sbar{display:flex;gap:4px;margin:4px 0 14px}.stand .sbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}.stand .sbar i.f{background:var(--ok)}.stand .sbar i.l{background:var(--amber)}
+.stand .sk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stand .sp b{font:600 12px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:block;margin-bottom:6px}
+.stand ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.stand li{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:0;padding:7px 10px;font-size:14px}
+.stand li small{display:block;color:var(--mut);font-size:12.5px}.stand li em{font:600 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;font-style:normal;float:right;margin-left:8px}
+.stand li.f{border-left-color:var(--ok)}.stand li.f em{color:var(--ok)}.stand li.l{border-left-color:var(--amber)}.stand li.l em{color:var(--amber)}.stand li.o em{color:var(--mut)}
+.stand ul[style] li{flex:1 1 220px}.stand .sl{margin:0 0 4px;color:var(--mut);font-size:14px}
+@media (max-width:900px){.stand .sk{grid-template-columns:repeat(2,1fr)}}@media (max-width:520px){.stand .sk{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -333,6 +340,7 @@ html{scroll-behavior:smooth}
     <p data-nur="voll">Die Box sitzt zwischen Blinkerschalter und Lampen. Sie piepst, wenn der Blinker vergessen wird, und schaltet ihn nach Kurve, Spurwechsel oder Zeit selbst ab. Rechts läuft die App genau so, wie sie der ESP32 ausliefert.</p>
     <button class="ton bestell" id="bestell" type="button">Bitte bau mir das</button>
     <a class="ton" href="#messen" style="text-decoration:none;color:inherit;margin-left:0">Platine &amp; Messen</a>
+    <a class="ton" href="#stand" style="text-decoration:none;color:inherit;margin-left:0">Projektstand</a>
     <a class="ton" data-nur="voll" href="gehaeuse.html" style="text-decoration:none;color:inherit;margin-left:0">Gehäuse in 3D</a>
     <a class="ton" data-nur="einfach" href="gehaeuse_mithoer.html" style="text-decoration:none;color:inherit;margin-left:0">Gehäuse in 3D</a>
     <button class="ton" id="ton" style="margin-left:0" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="ton-t">Ton ist an</span></button>
@@ -791,6 +799,14 @@ html{scroll-behavior:smooth}
 </div></div>
     </aside>
     </div>
+  </div>
+  <div class="card stand" id="stand">
+    <h2>Projektstand · 21.12.2026</h2>
+    <p class="sl">Entwicklung fertig, die Platinen sind in der Fertigung.</p>
+    <div class="sbar" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="l"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sk"><div class="sp"><b>Entwicklung</b><ul><li class="f"><em>fertig</em>Simulation und Website<small>diese Seite</small></li><li class="f"><em>fertig</em>Mithör-Platine<small>40 × 46 mm, 8 Klemmen</small></li><li class="f"><em>fertig</em>Firmware und Handy-App<small>läuft auf dem ESP32</small></li><li class="f"><em>fertig</em>Gehäuse<small>44,8 × 55,8 × 19,2 mm</small></li></ul></div><div class="sp"><b>Bestellung</b><ul><li class="f"><em>19.12.</em>Platinen bestellt<small>5 Stück, bestückt</small></li><li class="f"><em>21.12.</em>Bauteillage freigegeben<small>LED, Dioden, Chips geprüft</small></li><li class="l"><em>läuft</em>Fertigung und Bestückung<small>rund 3 bis 4 Tage</small></li><li class="o"><em>danach</em>Versand<small>Express, eher Anfang Jänner</small></li></ul></div><div class="sp"><b>Bis zur Lieferung</b><ul><li class="o"><em>offen</em>Teile besorgen<small>Klemmen, Piepser, Schrauben, Sicherung</small></li><li class="o"><em>offen</em>Gehäuse probedrucken<small>PETG oder ASA</small></li></ul></div><div class="sp"><b>Inbetriebnahme</b><ul><li class="o"><em>danach</em>Erster Test<small>Klemme löten, Firmware per USB-C, Netzteil</small></li><li class="o"><em>danach</em>Einbau bei Maxi<small>anschließen, Probefahrt, App einstellen</small></li></ul></div></div>
+    <h2 style="margin-top:16px">Als Nächstes in der Software</h2>
+    <div class="sk"><ul style="grid-column:1/-1;flex-direction:row;flex-wrap:wrap"><li class="o"><em>geplant</em>Stimme „Blinker abschalten“<small>Sprachausgabe in der Handy-App</small></li><li class="o"><em>geplant</em>Bluetooth-Radsensor und Handy-GPS<small>Tempo als Zusatzquelle</small></li><li class="o"><em>geplant</em>Freie Einbaulage<small>Box darf beliebig montiert sein</small></li></ul></div>
   </div>
 </div>
 <script>
